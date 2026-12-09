@@ -1,5 +1,6 @@
 {
    "name": "expense-tracker-react-hono",
+   "description": "Full-stack expense tracker with Bun, Hono, React 19, Drizzle ORM, Neon PostgreSQL, and Better Auth",
    "private": true,
    "type": "module",
    "packageManager": "bun@1.4.5",

@@ -2,28 +2,22 @@
  * @fileoverview Pengelolaan state presentasi pengeluaran berbasis Nanostores dan factory ViewModel.
  */
 
-import { computed, map, type MapStore, type ReadableAtom } from "nanostores"
+import { computed, type ReadableAtom } from "nanostores"
 
 import { calculateTotalSpent, formatCurrencyAmount } from "@lib/expense-formatters"
-import type { ExpenseGateway, ExpenseViewState } from "@models/expense.model"
+import type { CreateExpenseInput, ExpenseGateway, ExpenseViewState } from "@models/expense.model"
+import {
+   INITIAL_EXPENSE_CORE_STATE,
+   createExpenseCoreStore,
+   resolveExpenseErrorMessage,
+   transitionExpenseCoreState,
+} from "./expense-state"
 
-/** State inti pengeluaran sebelum nilai ringkasan total dihitung secara reaktif oleh Nanostores. */
-type ExpenseCoreState = Omit<ExpenseViewState, "totalSpent" | "formattedTotalSpent">
-
-const INITIAL_EXPENSE_CORE_STATE: ExpenseCoreState = {
-   expenses: [],
-   isLoading: false,
-   deletingExpenseIdentifier: null,
-   errorMessage: null,
-}
-
-/** Mengoordinasikan pemuatan, penghapusan, dan ringkasan pengeluaran menggunakan store Nanostores reaktif. */
+/** Mengoordinasikan pemuatan, pembuatan, penghapusan, dan ringkasan pengeluaran secara reaktif. */
 export class ExpenseViewModel {
    private readonly expenseGateway: ExpenseGateway
    private latestLoadSequence = 0
-   private readonly coreStore: MapStore<ExpenseCoreState> = map<ExpenseCoreState>(
-      INITIAL_EXPENSE_CORE_STATE
-   )
+   private readonly coreStore = createExpenseCoreStore()
 
    /** Store hanya-baca turunan yang menghitung total pengeluaran terformat secara otomatis. */
    public readonly stateStore: ReadableAtom<ExpenseViewState> = computed(
@@ -39,26 +33,23 @@ export class ExpenseViewModel {
       this.expenseGateway = expenseGateway
    }
 
-   /** Mengembalikan cuplikan state presentasi pengeluaran terbaru dari store turunan. */
-   public getState = (): ExpenseViewState => this.stateStore.get()
-
    /** Mengambil data pengeluaran dari gateway dan memperbarui store sambil mencegah respons usang. */
    public loadExpenses = async (shouldCommitState: () => boolean = () => true): Promise<void> => {
       const currentLoadSequence = ++this.latestLoadSequence
-      this.transitionCoreState({ isLoading: true, errorMessage: null })
+      transitionExpenseCoreState(this.coreStore, { isLoading: true, errorMessage: null })
       try {
          const loadedExpenses = await this.expenseGateway.fetchExpenses()
          if (!shouldCommitState() || currentLoadSequence !== this.latestLoadSequence) return
-         this.transitionCoreState({
+         transitionExpenseCoreState(this.coreStore, {
             expenses: loadedExpenses,
             isLoading: false,
             errorMessage: null,
          })
       } catch (caughtError: unknown) {
          if (!shouldCommitState() || currentLoadSequence !== this.latestLoadSequence) return
-         this.transitionCoreState({
+         transitionExpenseCoreState(this.coreStore, {
             isLoading: false,
-            errorMessage: this.resolveErrorMessage(
+            errorMessage: resolveExpenseErrorMessage(
                caughtError,
                "Unable to load expenses at this time."
             ),
@@ -66,23 +57,44 @@ export class ExpenseViewModel {
       }
    }
 
+   /** Menyimpan pengeluaran baru melalui gateway lalu menambahkannya ke daftar di store. */
+   public createExpense = async (expenseInput: CreateExpenseInput): Promise<void> => {
+      transitionExpenseCoreState(this.coreStore, { isCreatingExpense: true, errorMessage: null })
+      try {
+         const createdExpense = await this.expenseGateway.createExpense(expenseInput)
+         transitionExpenseCoreState(this.coreStore, {
+            expenses: [...this.coreStore.get().expenses, createdExpense],
+            isCreatingExpense: false,
+            errorMessage: null,
+         })
+      } catch (caughtError: unknown) {
+         transitionExpenseCoreState(this.coreStore, {
+            isCreatingExpense: false,
+            errorMessage: resolveExpenseErrorMessage(caughtError, "Unable to add the expense."),
+         })
+      }
+   }
+
    /** Menghapus pengeluaran tertentu berdasarkan pengenal lalu memperbarui daftar di store. */
    public removeExpense = async (expenseIdentifier: number): Promise<void> => {
-      this.transitionCoreState({ deletingExpenseIdentifier: expenseIdentifier, errorMessage: null })
+      transitionExpenseCoreState(this.coreStore, {
+         deletingExpenseIdentifier: expenseIdentifier,
+         errorMessage: null,
+      })
       try {
          await this.expenseGateway.deleteExpense(expenseIdentifier)
          const remainingExpenses = this.coreStore
             .get()
             .expenses.filter((expense) => expense.id !== expenseIdentifier)
-         this.transitionCoreState({
+         transitionExpenseCoreState(this.coreStore, {
             expenses: remainingExpenses,
             deletingExpenseIdentifier: null,
             errorMessage: null,
          })
       } catch (caughtError: unknown) {
-         this.transitionCoreState({
+         transitionExpenseCoreState(this.coreStore, {
             deletingExpenseIdentifier: null,
-            errorMessage: this.resolveErrorMessage(
+            errorMessage: resolveExpenseErrorMessage(
                caughtError,
                "Unable to delete the selected expense."
             ),
@@ -94,16 +106,6 @@ export class ExpenseViewModel {
    public resetExpenses = (): void => {
       this.latestLoadSequence += 1
       this.coreStore.set(INITIAL_EXPENSE_CORE_STATE)
-   }
-
-   /** Mengubah instance Error atau nilai kegagalan tak dikenal menjadi string pesan yang dapat ditampilkan. */
-   private resolveErrorMessage(caughtError: unknown, fallbackMessage: string): string {
-      return caughtError instanceof Error ? caughtError.message : fallbackMessage
-   }
-
-   /** Menggabungkan pembaruan state inti parsial ke dalam store Nanostores secara imutabel. */
-   private transitionCoreState(partialState: Partial<ExpenseCoreState>): void {
-      this.coreStore.set({ ...this.coreStore.get(), ...partialState })
    }
 }
 

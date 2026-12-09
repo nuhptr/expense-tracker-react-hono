@@ -2,7 +2,8 @@
  * @fileoverview Bagian domain ringkasan pengeluaran yang menyusun metrik ringkasan dan baris pengeluaran interaktif.
  */
 
-import type { Expense } from "@models/expense.model"
+import type { CreateExpenseInput, Expense } from "@models/expense.model"
+import { ExpenseCreateForm } from "@views/components/expense-create-form"
 import { ExpenseListItem } from "@views/components/expense-list-item"
 import { ExpenseSummaryCard } from "@views/components/expense-summary-card"
 import {
@@ -18,9 +19,11 @@ export interface ExpenseOverviewSectionProperties {
    readonly expenses: readonly Expense[]
    readonly formattedTotalSpent: string
    readonly isLoading: boolean
+   readonly isCreatingExpense: boolean
    readonly deletingExpenseIdentifier: number | null
    readonly errorMessage: string | null
    readonly onRefresh: () => void
+   readonly onAddExpense: (expenseInput: CreateExpenseInput) => Promise<void>
    readonly onDeleteExpense: (expenseIdentifier: number) => void
 }
 
@@ -29,9 +32,11 @@ export function ExpenseOverviewSection({
    expenses,
    formattedTotalSpent,
    isLoading,
+   isCreatingExpense,
    deletingExpenseIdentifier,
    errorMessage,
    onRefresh,
+   onAddExpense,
    onDeleteExpense,
 }: ExpenseOverviewSectionProperties) {
    return (
@@ -42,6 +47,8 @@ export function ExpenseOverviewSection({
             isLoading={isLoading}
             onRefresh={onRefresh}
          />
+
+         <ExpenseCreateForm isSubmitting={isCreatingExpense} onSubmitExpense={onAddExpense} />
 
          <Card>
             <CardHeader>

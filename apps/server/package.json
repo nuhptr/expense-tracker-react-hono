@@ -4,14 +4,8 @@
    "private": true,
    "type": "module",
    "exports": {
-      "./app": {
-         "types": "./app.ts",
-         "default": "./app.ts"
-      },
-      "./models": {
-         "types": "./models/expense.schema.ts",
-         "default": "./models/expense.schema.ts"
-      }
+      "./app": "./app.ts",
+      "./models": "./models/expense.model.ts"
    },
    "scripts": {
       "dev": "bun --watch index.ts",
