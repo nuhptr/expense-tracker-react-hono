@@ -61,11 +61,13 @@ export function App() {
                   expenses={expenseState.expenses}
                   formattedTotalSpent={expenseState.formattedTotalSpent}
                   isLoading={expenseState.isLoading}
+                  isCreatingExpense={expenseState.isCreatingExpense}
                   deletingExpenseIdentifier={expenseState.deletingExpenseIdentifier}
                   errorMessage={expenseState.errorMessage}
                   onRefresh={() => {
                      void expenseState.reloadExpenses()
                   }}
+                  onAddExpense={(expenseInput) => expenseState.createExpense(expenseInput)}
                   onDeleteExpense={(expenseIdentifier) => {
                      void expenseState.removeExpense(expenseIdentifier)
                   }}

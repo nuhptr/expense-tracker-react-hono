@@ -28,6 +28,7 @@ export interface ExpenseViewState {
    readonly totalSpent: number
    readonly formattedTotalSpent: string
    readonly isLoading: boolean
+   readonly isCreatingExpense: boolean
    readonly deletingExpenseIdentifier: number | null
    readonly errorMessage: string | null
 }

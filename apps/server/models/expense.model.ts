@@ -1,8 +1,8 @@
 /**
- * Titik masuk model domain server yang mengekspor ulang skema/DTO dan mendefinisikan kontrak repositori/layanan SOLID asinkron.
+ * Titik masuk model domain server yang menggabungkan skema validasi, kontrak tipe/DTO, dan kontrak repositori/layanan SOLID asinkron.
  */
 
-import type { CreateExpenseInput, Expense } from "./expense.schema"
+import type { CreateExpenseInput, Expense } from "./expense.types"
 
 export { createExpenseSchema, expenseIdentifierSchema, expenseSchema } from "./expense.schema"
 export type {
@@ -12,7 +12,7 @@ export type {
    ExpenseMutationResponse,
    ExpenseSingleResponse,
    HealthCheckResponse,
-} from "./expense.schema"
+} from "./expense.types"
 
 /**
  * Kontrak persistensi hanya-baca terpisah untuk kueri catatan pengeluaran milik pengguna tertentu (ISP).

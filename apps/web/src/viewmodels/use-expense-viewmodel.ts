@@ -5,12 +5,13 @@
 import { useStore } from "@nanostores/react"
 import { useCallback, useEffect } from "react"
 
-import type { ExpenseViewState } from "@models/expense.model"
+import type { CreateExpenseInput, ExpenseViewState } from "@models/expense.model"
 import type { ExpenseViewModel } from "@viewmodels/expense.viewmodel"
 
 /** Kontrak nilai kembali yang diekspos oleh {@link useExpenseViewModel} berisi state reaktif dan perintah terikat. */
 export interface UseExpenseViewModelResult extends ExpenseViewState {
    readonly reloadExpenses: () => Promise<void>
+   readonly createExpense: (expenseInput: CreateExpenseInput) => Promise<void>
    readonly removeExpense: (expenseIdentifier: number) => Promise<void>
 }
 
@@ -47,6 +48,13 @@ export function useExpenseViewModel(
       await expenseViewModel.loadExpenses()
    }, [expenseViewModel])
 
+   const createExpense = useCallback(
+      async (expenseInput: CreateExpenseInput) => {
+         await expenseViewModel.createExpense(expenseInput)
+      },
+      [expenseViewModel]
+   )
+
    const removeExpense = useCallback(
       async (expenseIdentifier: number) => {
          await expenseViewModel.removeExpense(expenseIdentifier)
@@ -54,5 +62,5 @@ export function useExpenseViewModel(
       [expenseViewModel]
    )
 
-   return { ...viewState, reloadExpenses, removeExpense }
+   return { ...viewState, reloadExpenses, createExpense, removeExpense }
 }

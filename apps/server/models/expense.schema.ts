@@ -1,6 +1,7 @@
 /**
- * Skema validasi Zod yang aman untuk browser serta kontrak DTO API/domain yang bersifat immutable untuk pengeluaran.
- * Diekspor melalui `@expense-tracker/server/models` bagi konsumen backend maupun frontend.
+ * Kumpulan skema validasi Zod untuk pengeluaran yang aman dikonsumsi browser maupun server.
+ * Kontrak tipe dan DTO turunannya berada di `expense.types.ts` dan diekspor ulang bersama skema
+ * melalui `@expense-tracker/server/models` bagi konsumen backend maupun frontend.
  */
 
 import { z as zod } from "zod"
@@ -28,42 +29,3 @@ export const createExpenseSchema = expenseSchema.omit({ id: true })
 export const expenseIdentifierSchema = zod.object({
    id: zod.coerce.number().int().positive().min(1),
 })
-
-/**
- * Representasi domain immutable dari item pengeluaran yang telah tersimpan.
- */
-export type Expense = Readonly<zod.infer<typeof expenseSchema>>
-
-/**
- * Payload masukan immutable yang dibutuhkan untuk membuat item pengeluaran baru.
- */
-export type CreateExpenseInput = Readonly<zod.infer<typeof createExpenseSchema>>
-
-/**
- * Kontrak respons yang dikembalikan saat menampilkan seluruh daftar pengeluaran yang dicatat.
- */
-export interface ExpenseCollectionResponse {
-   readonly expenses: readonly Expense[]
-}
-
-/**
- * Kontrak respons yang dikembalikan saat mengambil satu pengeluaran berdasarkan pengenal.
- */
-export interface ExpenseSingleResponse {
-   readonly expense: Expense
-}
-
-/**
- * Kontrak respons yang dikembalikan setelah membuat atau menghapus catatan pengeluaran.
- */
-export interface ExpenseMutationResponse {
-   readonly message: string
-   readonly expense: Expense
-}
-
-/**
- * Kontrak respons yang dikembalikan oleh endpoint pemeriksaan kesehatan aplikasi.
- */
-export interface HealthCheckResponse {
-   readonly message: string
-}

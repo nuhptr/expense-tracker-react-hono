@@ -2,7 +2,7 @@
  * @fileoverview Komponen kartu autentikasi presentasional untuk masuk dan mendaftar akun melalui Better Auth.
  */
 
-import { useState, type FormEvent } from "react"
+import { useState, type SubmitEvent } from "react"
 
 import type { SignInCredentials, SignUpCredentials } from "@models/auth.model"
 import { AuthFormFields } from "@views/components/auth-form-fields"
@@ -41,7 +41,7 @@ export function AuthCard({ isSubmitting, errorMessage, onSignIn, onSignUp }: Aut
    const [password, setPassword] = useState("")
    const isSignUpMode = mode === "sign-up"
 
-   const handleSubmit = async (formEvent: FormEvent<HTMLFormElement>) => {
+   const handleSubmit = async (formEvent: SubmitEvent<HTMLFormElement>) => {
       formEvent.preventDefault()
       await (isSignUpMode ? onSignUp({ name, email, password }) : onSignIn({ email, password }))
    }
