@@ -15,7 +15,7 @@ apps/web/src/
 │   ├── components/     # `ui/` primitives, `auth-card.tsx`, `form-field.tsx`, `session-banner.tsx`, `expense-list-item.tsx`, `expense-summary-card.tsx`
 │   └── sections/       # Composed domain sections (`expense-overview-section.tsx`)
 ├── styles/             # Tailwind CSS v4 entry stylesheet (`index.css`) & CSS variables (`tokens.css`)
-├── lib/                # `auth-client.ts` (Better Auth), `class-names.ts`, `http-client.ts`, `expense-formatters.ts`
+├── lib/                # `auth-client.ts` (Better Auth), `class-names.ts`, `hono-rpc-client.ts`, `expense-formatters.ts`
 ├── App.tsx             # Root view component
 └── main.tsx            # React DOM entrypoint
 ```
@@ -56,7 +56,18 @@ Path aliases are configured in `apps/web/tsconfig.app.json` and `apps/web/vite.c
 | `@styles/*` | `./src/styles/*` |
 | `@lib/*` | `./src/lib/*` |
 | `@expense-tracker/server/models` | Shared Zod schemas and API DTO contracts exported from `apps/server` |
-| `@expense-tracker/server/app` | Exported `ApiRoutes` type for Hono RPC integration |
+| `@expense-tracker/server/app` | Exported `ApiRoutes` type consumed by the typed Hono RPC client |
+
+---
+
+## Hono RPC Client
+
+Expense requests use **Hono RPC** instead of hand-written fetch URLs:
+
+- **`src/lib/hono-rpc-client.ts`**: Creates `hc<ApiRoutes>("/")` with `credentials: "include"` and exposes `ensureSuccessfulRpcResponse` for consistent error messages. The base is the site origin because `/api` is already part of `ApiRoutes`.
+- **`src/models/expense.gateway.ts`**: `HonoRpcExpenseGateway` calls `$get`, `$post`, and `$delete` through the typed client, so route paths, path params, and JSON payloads follow the backend contract from `@expense-tracker/server/app`.
+- **`src/App.tsx`**: Injects `HonoRpcExpenseGateway` into the expense ViewModel, keeping the `ExpenseGateway` abstraction intact for dependency inversion.
+- The web `tsconfig.app.json` mirrors the backend `@/` aliases so the type-only `ApiRoutes` import resolves during type-checking. Web application code still uses `@models/*`, `@viewmodels/*`, `@views/*`, `@styles/*`, and `@lib/*`.
 
 ---
 

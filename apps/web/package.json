@@ -18,6 +18,7 @@
       "better-auth": "^1.2.0",
       "class-variance-authority": "^0.7.1",
       "clsx": "^2.1.1",
+      "hono": "^4.7.5",
       "lucide-react": "^0.487.0",
       "nanostores": "^1.0.0",
       "react": "^19.0.0",

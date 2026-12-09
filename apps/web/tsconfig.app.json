@@ -2,6 +2,16 @@
    "compilerOptions": {
       "paths": {
          "@/*": ["./src/*"],
+         "@/application/*": ["../server/application/*"],
+         "@/auth/*": ["../server/auth/*"],
+         "@/config/*": ["../server/config/*"],
+         "@/controllers/*": ["../server/controllers/*"],
+         "@/database/*": ["../server/database/*"],
+         "@/middleware/*": ["../server/middleware/*"],
+         "@/models/*": ["../server/models/*"],
+         "@/repositories/*": ["../server/repositories/*"],
+         "@/routes/*": ["../server/routes/*"],
+         "@/services/*": ["../server/services/*"],
          "@models/*": ["./src/models/*"],
          "@viewmodels/*": ["./src/viewmodels/*"],
          "@views/*": ["./src/views/*"],
