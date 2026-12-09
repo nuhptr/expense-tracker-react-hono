@@ -20,21 +20,25 @@ export async function sendVerificationEmail({
    recipientEmail,
    verificationUrl,
 }: VerificationEmailPayload): Promise<void> {
+   const htmlContent = [
+      "<p>Confirm your email address to activate your account.</p>",
+      `<p><a href="${verificationUrl}">Verify email</a></p>`,
+   ].join("")
+
+   const emailBody = {
+      from: emailFrom,
+      to: recipientEmail,
+      subject: "Verify your expense tracker email",
+      html: htmlContent,
+   }
+
    const emailConfig = {
       method: "POST",
       headers: {
          Authorization: `Bearer ${apiKey}`,
          "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-         from: emailFrom,
-         to: recipientEmail,
-         subject: "Verify your expense tracker email",
-         html: [
-            "<p>Confirm your email address to activate your account.</p>",
-            `<p><a href="${verificationUrl}">Verify email</a></p>`,
-         ].join(""),
-      }),
+      body: JSON.stringify(emailBody),
    }
 
    const emailResponse = await fetch("https://api.resend.com/emails", emailConfig)
