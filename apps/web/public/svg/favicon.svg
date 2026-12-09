@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Expense Tracker logo">
+   <rect width="64" height="64" rx="14" fill="#0b0f19" />
+   <path
+      d="M16 24h30a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4h24"
+      fill="none"
+      stroke="#34d399"
+      stroke-width="4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+   />
+   <circle cx="44" cy="34" r="2.5" fill="#34d399" />
+</svg>
