@@ -11,6 +11,14 @@ const optionalTrimmedStringSchema = zod
    .optional()
    .transform((rawValue) => (rawValue?.trim() ? rawValue.trim() : undefined))
 
+/** Memecah daftar nilai yang dipisahkan koma menjadi senarai nilai trim yang tidak kosong. */
+function parseCommaSeparatedValues(rawValue: string): readonly string[] {
+   return rawValue
+      .split(",")
+      .map((value) => value.trim())
+      .filter((value) => value.length > 0)
+}
+
 const serverEnvironmentSchema = zod.object({
    PORT: zod.coerce.number().int().positive().default(3000),
    NODE_ENV: zod.enum(["development", "test", "production"]).default("development"),
@@ -19,6 +27,7 @@ const serverEnvironmentSchema = zod.object({
    BETTER_AUTH_SECRET: optionalTrimmedStringSchema,
    BETTER_AUTH_URL: zod.string().url().default("http://localhost:3000"),
    BETTER_AUTH_TRUSTED_ORIGINS: zod.string().default("http://localhost:5173"),
+   BETTER_AUTH_ALLOWED_HOSTS: optionalTrimmedStringSchema,
    GITHUB_CLIENT_ID: optionalTrimmedStringSchema,
    GITHUB_CLIENT_SECRET: optionalTrimmedStringSchema,
    GOOGLE_CLIENT_ID: optionalTrimmedStringSchema,
@@ -34,6 +43,7 @@ export interface ServerEnvironment {
    readonly betterAuthSecret: string
    readonly betterAuthUrl: string
    readonly betterAuthTrustedOrigins: readonly string[]
+   readonly betterAuthAllowedHosts?: readonly string[]
    readonly githubClientId?: string
    readonly githubClientSecret?: string
    readonly googleClientId?: string
@@ -63,9 +73,7 @@ export function loadServerEnvironment(
       throw new Error("BETTER_AUTH_SECRET must be at least 32 characters long in production.")
    }
 
-   const trustedOrigins = parsedEnvironment.BETTER_AUTH_TRUSTED_ORIGINS.split(",")
-      .map((origin) => origin.trim())
-      .filter((origin) => origin.length > 0)
+   const trustedOrigins = parseCommaSeparatedValues(parsedEnvironment.BETTER_AUTH_TRUSTED_ORIGINS)
 
    return {
       port: parsedEnvironment.PORT,
@@ -75,6 +83,9 @@ export function loadServerEnvironment(
       betterAuthSecret: configuredSecret ?? DEFAULT_DEVELOPMENT_AUTH_SECRET,
       betterAuthUrl: parsedEnvironment.BETTER_AUTH_URL,
       betterAuthTrustedOrigins: trustedOrigins,
+      betterAuthAllowedHosts: parseCommaSeparatedValues(
+         parsedEnvironment.BETTER_AUTH_ALLOWED_HOSTS ?? ""
+      ),
       githubClientId: parsedEnvironment.GITHUB_CLIENT_ID,
       githubClientSecret: parsedEnvironment.GITHUB_CLIENT_SECRET,
       googleClientId: parsedEnvironment.GOOGLE_CLIENT_ID,
