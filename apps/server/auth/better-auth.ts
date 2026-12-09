@@ -1,5 +1,5 @@
 /**
- * Konfigurasi instans Better Auth yang terhubung ke Drizzle ORM PostgreSQL dan provider OAuth opsional.
+ * Konfigurasi instans Better Auth dengan base URL dinamis, Drizzle ORM PostgreSQL, dan provider OAuth opsional.
  */
 
 import { betterAuth } from "better-auth"
@@ -20,7 +20,7 @@ interface ConfiguredSocialProviders {
 }
 
 /**
- * Membuat instans Better Auth terkonfigurasi menggunakan adaptor Drizzle PostgreSQL dan daftar origin tepercaya.
+ * Membuat instans Better Auth yang menyelesaikan base URL per permintaan agar mendukung banyak domain deploy.
  */
 export function createAuthInstance(databaseClient: DatabaseClient, environment: ServerEnvironment) {
    const socialProviders: ConfiguredSocialProviders = {}
@@ -39,13 +39,23 @@ export function createAuthInstance(databaseClient: DatabaseClient, environment: 
       }
    }
 
+   const allowedHosts = environment.betterAuthAllowedHosts?.length
+      ? [...environment.betterAuthAllowedHosts]
+      : [new URL(environment.betterAuthUrl).host]
+
    return betterAuth({
       database: drizzleAdapter(databaseClient, {
          provider: "pg",
          schema,
       }),
       secret: environment.betterAuthSecret,
-      baseURL: environment.betterAuthUrl,
+      baseURL: {
+         allowedHosts,
+         fallback: environment.betterAuthUrl,
+      },
+      advanced: {
+         trustedProxyHeaders: true,
+      },
       trustedOrigins: [...environment.betterAuthTrustedOrigins],
       emailAndPassword: {
          enabled: true,
