@@ -60,6 +60,12 @@ Path aliases are configured in `apps/web/tsconfig.app.json` and `apps/web/vite.c
 
 ---
 
+## SEO
+
+Basic SEO is configured in `apps/web/index.html` (title, description, robots, theme-color, Open Graph) plus static `apps/web/public/robots.txt` and `apps/web/public/sitemap.xml`. Update the sitemap domain to the production URL before deploying.
+
+---
+
 ## Vite API Proxy
 
 During local development, `apps/web/vite.config.ts` configures a `/api` proxy targeting `http://127.0.0.1:3000` so both `/api/auth/*` and `/api/expenses/*` requests forward seamlessly to `@expense-tracker/server` with session cookies preserved and without CORS issues.
