@@ -8,6 +8,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import type { ServerEnvironment } from "../config/environment"
 import type { DatabaseClient } from "../database/client"
 import * as schema from "../database/schema"
+import { sendVerificationEmail } from "./email"
 
 interface OAuthProviderCredentials {
    readonly clientId: string
@@ -43,6 +44,9 @@ export function createAuthInstance(databaseClient: DatabaseClient, environment: 
       ? [...environment.betterAuthAllowedHosts]
       : [new URL(environment.betterAuthUrl).host]
 
+   const resendApiKey = environment.resendApiKey
+   const emailFrom = environment.betterAuthEmailFrom
+
    return betterAuth({
       database: drizzleAdapter(databaseClient, {
          provider: "pg",
@@ -57,9 +61,31 @@ export function createAuthInstance(databaseClient: DatabaseClient, environment: 
          trustedProxyHeaders: true,
       },
       trustedOrigins: [...environment.betterAuthTrustedOrigins],
+      rateLimit: {
+         enabled: environment.nodeEnv === "production",
+         storage: "memory",
+      },
       emailAndPassword: {
          enabled: true,
+         requireEmailVerification: Boolean(
+            resendApiKey && emailFrom && environment.betterAuthRequireEmailVerification
+         ),
       },
+      emailVerification:
+         resendApiKey && emailFrom
+            ? {
+                 sendOnSignUp: true,
+                 autoSignInAfterVerification: true,
+                 sendVerificationEmail: async ({ user, url }) => {
+                    await sendVerificationEmail({
+                       apiKey: resendApiKey,
+                       emailFrom,
+                       recipientEmail: user.email,
+                       verificationUrl: url,
+                    })
+                 },
+              }
+            : undefined,
       socialProviders,
    })
 }

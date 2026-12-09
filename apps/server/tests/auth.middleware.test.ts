@@ -103,4 +103,16 @@ describe("Auth middleware, user isolation, and environment config", () => {
       const developmentEnvironment = loadServerEnvironment({ NODE_ENV: "development" })
       expect(developmentEnvironment.betterAuthTrustedOrigins).toEqual(["http://localhost:5173"])
    })
+
+   test("parses optional email verification configuration", () => {
+      const emailEnvironment = loadServerEnvironment({
+         RESEND_API_KEY: "re_test_key",
+         BETTER_AUTH_EMAIL_FROM: "no-reply@example.com",
+         BETTER_AUTH_REQUIRE_EMAIL_VERIFICATION: "true",
+      })
+      expect(emailEnvironment.resendApiKey).toBe("re_test_key")
+      expect(emailEnvironment.betterAuthEmailFrom).toBe("no-reply@example.com")
+      expect(emailEnvironment.betterAuthRequireEmailVerification).toBe(true)
+      expect(loadServerEnvironment({}).betterAuthRequireEmailVerification).toBe(false)
+   })
 })
