@@ -12,7 +12,10 @@
       "GITHUB_CLIENT_ID",
       "GITHUB_CLIENT_SECRET",
       "GOOGLE_CLIENT_ID",
-      "GOOGLE_CLIENT_SECRET"
+      "GOOGLE_CLIENT_SECRET",
+      "RESEND_API_KEY",
+      "BETTER_AUTH_EMAIL_FROM",
+      "BETTER_AUTH_REQUIRE_EMAIL_VERIFICATION"
    ],
    "tasks": {
       "build": {

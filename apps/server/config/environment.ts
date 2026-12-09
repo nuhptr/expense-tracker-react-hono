@@ -32,6 +32,9 @@ const serverEnvironmentSchema = zod.object({
    GITHUB_CLIENT_SECRET: optionalTrimmedStringSchema,
    GOOGLE_CLIENT_ID: optionalTrimmedStringSchema,
    GOOGLE_CLIENT_SECRET: optionalTrimmedStringSchema,
+   RESEND_API_KEY: optionalTrimmedStringSchema,
+   BETTER_AUTH_EMAIL_FROM: optionalTrimmedStringSchema,
+   BETTER_AUTH_REQUIRE_EMAIL_VERIFICATION: optionalTrimmedStringSchema,
 })
 
 /** Kontrak konfigurasi server tervalidasi untuk lapisan basis data, autentikasi, dan HTTP. */
@@ -48,13 +51,14 @@ export interface ServerEnvironment {
    readonly githubClientSecret?: string
    readonly googleClientId?: string
    readonly googleClientSecret?: string
+   readonly resendApiKey?: string
+   readonly betterAuthEmailFrom?: string
+   readonly betterAuthRequireEmailVerification: boolean
 }
 
 /** Memeriksa apakah URL PostgreSQL terkonfigurasi secara nyata dan bukan placeholder contoh. */
 export function isConfiguredDatabaseUrl(databaseUrl?: string): databaseUrl is string {
-   if (!databaseUrl) {
-      return false
-   }
+   if (!databaseUrl) return false
    const normalizedUrl = databaseUrl.trim()
    return normalizedUrl.startsWith("postgres") && !normalizedUrl.includes("EP-EXAMPLE")
 }
@@ -106,5 +110,9 @@ export function loadServerEnvironment(
       githubClientSecret: parsedEnvironment.GITHUB_CLIENT_SECRET,
       googleClientId: parsedEnvironment.GOOGLE_CLIENT_ID,
       googleClientSecret: parsedEnvironment.GOOGLE_CLIENT_SECRET,
+      resendApiKey: parsedEnvironment.RESEND_API_KEY,
+      betterAuthEmailFrom: parsedEnvironment.BETTER_AUTH_EMAIL_FROM,
+      betterAuthRequireEmailVerification:
+         parsedEnvironment.BETTER_AUTH_REQUIRE_EMAIL_VERIFICATION === "true",
    }
 }

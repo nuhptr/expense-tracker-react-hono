@@ -28,7 +28,7 @@ export class DrizzleExpenseRepository implements ExpenseRepository {
          .select(EXPENSE_PUBLIC_COLUMNS)
          .from(expenses)
          .where(equals(expenses.userId, userIdentifier))
-         .orderBy(desc(expenses.id))
+         .orderBy(desc(expenses.createdAt), desc(expenses.id))
    }
 
    /** Mencari satu pengeluaran milik pengguna tertentu berdasarkan pengenal numeriknya. */

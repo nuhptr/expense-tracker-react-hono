@@ -11,7 +11,7 @@ import { z as zod } from "zod"
  * Digunakan untuk memvalidasi entitas pengeluaran lengkap dengan ID bilangan bulat positif, judul terbatas, dan jumlah positif.
  */
 export const expenseSchema = zod.object({
-   id: zod.number().int().positive().min(1),
+   id: zod.number().int().positive(),
    title: zod.string().min(3).max(100),
    amount: zod.number().int().positive(),
 })
