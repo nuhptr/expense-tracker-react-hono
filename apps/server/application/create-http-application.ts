@@ -47,6 +47,7 @@ export function createHttpApplication(dependencies: HttpApplicationDependencies)
       const response: HealthCheckResponse = {
          message: "Hello, world!",
       }
+
       return context.json(response)
    }
 
