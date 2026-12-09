@@ -5,12 +5,13 @@
    "type": "module",
    "packageManager": "bun@1.4.5",
    "workspaces": [
-      "apps/*"
+      "server",
+      "frontend"
    ],
    "scripts": {
       "dev": "turbo run dev",
       "dev:server": "turbo run dev --filter=@expense-tracker/server",
-      "dev:web": "turbo run dev --filter=@expense-tracker/web",
+      "dev:frontend": "turbo run dev --filter=@expense-tracker/frontend",
       "build": "turbo run build",
       "typecheck": "turbo run typecheck",
       "lint": "turbo run lint",
