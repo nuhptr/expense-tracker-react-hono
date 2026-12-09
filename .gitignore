@@ -1,0 +1,48 @@
+# Dependencies (bun install)
+node_modules
+
+# Turborepo cache
+.turbo
+
+# Output
+out
+dist
+dist-ssr
+*.tgz
+
+# Local files
+*.local
+
+# Code coverage
+coverage
+*.lcov
+
+# Logs
+logs
+*.log
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# Dotenv environment variable files
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+
+# Caches
+.eslintcache
+.cache
+*.tsbuildinfo
+
+# Editor temp & IDE config
+/.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Finder (macOS) folder config
+.DS_Store

@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+apps/*/node_modules/
+
+# Build outputs
+dist/
+out/
+build/
+apps/*/dist/
+apps/*/dist-ssr/
+
+# Lockfiles
+bun.lock
+bun.lockb
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Caches, coverage, and logs
+.turbo/
+.cache/
+.eslintcache
+coverage/
+*.tsbuildinfo
+*.log
+
+# Dotenv environment files
+.env
+.env.*
+!.env.example
+
+# Static and binary assets
+docs/*.png
+apps/web/public/
+
+*.md
