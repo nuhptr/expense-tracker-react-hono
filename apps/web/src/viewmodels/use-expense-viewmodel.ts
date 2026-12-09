@@ -11,7 +11,7 @@ import type { ExpenseViewModel } from "@viewmodels/expense.viewmodel"
 /** Kontrak nilai kembali yang diekspos oleh {@link useExpenseViewModel} berisi state reaktif dan perintah terikat. */
 export interface UseExpenseViewModelResult extends ExpenseViewState {
    readonly reloadExpenses: () => Promise<void>
-   readonly createExpense: (expenseInput: CreateExpenseInput) => Promise<void>
+   readonly createExpense: (expenseInput: CreateExpenseInput) => Promise<boolean>
    readonly removeExpense: (expenseIdentifier: number) => Promise<void>
 }
 
@@ -49,9 +49,7 @@ export function useExpenseViewModel(
    }, [expenseViewModel])
 
    const createExpense = useCallback(
-      async (expenseInput: CreateExpenseInput) => {
-         await expenseViewModel.createExpense(expenseInput)
-      },
+      (expenseInput: CreateExpenseInput) => expenseViewModel.createExpense(expenseInput),
       [expenseViewModel]
    )
 

@@ -89,4 +89,18 @@ describe("Auth middleware, user isolation, and environment config", () => {
          true
       )
    })
+
+   test("derives production trusted origins from BETTER_AUTH_URL when unset", () => {
+      const productionEnvironment = loadServerEnvironment({
+         NODE_ENV: "production",
+         BETTER_AUTH_SECRET: "a".repeat(32),
+         BETTER_AUTH_URL: "https://expense-tracker.example.com",
+      })
+      expect(productionEnvironment.betterAuthTrustedOrigins).toEqual([
+         "https://expense-tracker.example.com",
+      ])
+
+      const developmentEnvironment = loadServerEnvironment({ NODE_ENV: "development" })
+      expect(developmentEnvironment.betterAuthTrustedOrigins).toEqual(["http://localhost:5173"])
+   })
 })

@@ -22,9 +22,22 @@ export function createExpenseRoutes(
       .get("/", (context) => {
          return expenseController.listExpenses(context)
       })
-      .post("/", validateRequest("json", createExpenseSchema), (context) => {
-         return expenseController.createExpense(context, context.req.valid("json"))
-      })
+      .post(
+         "/",
+         validateRequest("json", createExpenseSchema, (validationResult, context) => {
+            if (!validationResult.success) {
+               const firstIssue = validationResult.error.issues[0]
+               return context.json(
+                  { message: firstIssue?.message ?? "Invalid expense payload." },
+                  400
+               )
+            }
+            return undefined
+         }),
+         (context) => {
+            return expenseController.createExpense(context, context.req.valid("json"))
+         }
+      )
       .get("/:id{[0-9]+}", (context) => {
          return expenseController.getExpenseByIdentifier(context)
       })

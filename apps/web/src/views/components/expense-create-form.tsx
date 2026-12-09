@@ -19,7 +19,7 @@ import {
 /** Kontrak properti sempit untuk {@link ExpenseCreateForm} sesuai Prinsip Segregasi Antarmuka. */
 export interface ExpenseCreateFormProperties {
    readonly isSubmitting: boolean
-   readonly onSubmitExpense: (expenseInput: CreateExpenseInput) => Promise<void>
+   readonly onSubmitExpense: (expenseInput: CreateExpenseInput) => Promise<boolean>
 }
 
 /** Merender formulir judul dan jumlah pengeluaran dengan validasi bawaan browser sebelum dikirim. */
@@ -29,7 +29,8 @@ export function ExpenseCreateForm({ isSubmitting, onSubmitExpense }: ExpenseCrea
 
    const handleSubmit = async (formEvent: SubmitEvent<HTMLFormElement>) => {
       formEvent.preventDefault()
-      await onSubmitExpense({ title: title.trim(), amount: Number(amount) })
+      const wasCreated = await onSubmitExpense({ title: title.trim(), amount: Number(amount) })
+      if (!wasCreated) return
       setTitle("")
       setAmount("")
    }
