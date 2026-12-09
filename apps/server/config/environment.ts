@@ -61,7 +61,7 @@ export function isConfiguredDatabaseUrl(databaseUrl?: string): databaseUrl is st
 
 /** Memuat dan memvalidasi variabel lingkungan server dengan aturan keamanan produksi. */
 export function loadServerEnvironment(
-   rawEnvironment: Record<string, string | undefined> = Bun.env
+   rawEnvironment: Record<string, string | undefined> = process.env
 ): ServerEnvironment {
    const parsedEnvironment = serverEnvironmentSchema.parse(rawEnvironment)
    const configuredSecret = parsedEnvironment.BETTER_AUTH_SECRET
