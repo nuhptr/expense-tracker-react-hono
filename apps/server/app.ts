@@ -38,10 +38,7 @@ export interface ApplicationDependencies {
 /** Mengembalikan respons HTTP 503 ketika endpoint Better Auth dipanggil tanpa DATABASE_URL valid. */
 function createUnconfiguredAuthHandler(): Promise<Response> {
    return Promise.resolve(
-      Response.json(
-         { message: "DATABASE_URL must be configured in apps/server/.env." },
-         { status: 503 }
-      )
+      Response.json({ message: "Authentication service is not configured." }, { status: 503 })
    )
 }
 

@@ -68,6 +68,8 @@ describe("Expense API routes", () => {
          body: JSON.stringify({ title: "ab", amount: -10 }),
       })
       expect(response.status).toBe(400)
+      const errorPayload = (await response.json()) as { message: string }
+      expect(errorPayload.message.length).toBeGreaterThan(0)
    })
 
    test("GET /api/expenses/:id returns 200 for existing id and 404 for nonexistent id", async () => {

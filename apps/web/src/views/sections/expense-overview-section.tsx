@@ -23,7 +23,7 @@ export interface ExpenseOverviewSectionProperties {
    readonly deletingExpenseIdentifier: number | null
    readonly errorMessage: string | null
    readonly onRefresh: () => void
-   readonly onAddExpense: (expenseInput: CreateExpenseInput) => Promise<void>
+   readonly onAddExpense: (expenseInput: CreateExpenseInput) => Promise<boolean>
    readonly onDeleteExpense: (expenseIdentifier: number) => void
 }
 

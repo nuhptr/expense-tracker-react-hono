@@ -57,8 +57,8 @@ export class ExpenseViewModel {
       }
    }
 
-   /** Menyimpan pengeluaran baru melalui gateway lalu menambahkannya ke daftar di store. */
-   public createExpense = async (expenseInput: CreateExpenseInput): Promise<void> => {
+   /** Menyimpan pengeluaran baru melalui gateway lalu menambahkannya ke daftar di store, mengembalikan status sukses. */
+   public createExpense = async (expenseInput: CreateExpenseInput): Promise<boolean> => {
       transitionExpenseCoreState(this.coreStore, { isCreatingExpense: true, errorMessage: null })
       try {
          const createdExpense = await this.expenseGateway.createExpense(expenseInput)
@@ -67,11 +67,13 @@ export class ExpenseViewModel {
             isCreatingExpense: false,
             errorMessage: null,
          })
+         return true
       } catch (caughtError: unknown) {
          transitionExpenseCoreState(this.coreStore, {
             isCreatingExpense: false,
             errorMessage: resolveExpenseErrorMessage(caughtError, "Unable to add the expense."),
          })
+         return false
       }
    }
 
