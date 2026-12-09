@@ -5,7 +5,13 @@
       "server": {
          "root": "apps/server",
          "framework": "hono",
-         "entrypoint": "app.ts"
+         "entrypoint": "app.ts",
+         "installCommand": "cd ../.. && bun install",
+         "functions": {
+            "app.ts": {
+               "includeFiles": "node_modules/@better-auth/**/*"
+            }
+         }
       },
       "web": {
          "root": "apps/web",
