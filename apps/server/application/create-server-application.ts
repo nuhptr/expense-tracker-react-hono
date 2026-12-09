@@ -17,7 +17,7 @@ import { createHttpApplication, type AuthRequestHandler } from "./create-http-ap
 
 import { DrizzleExpenseRepository } from "@/repositories/drizzle-expense.repository"
 import { InMemoryExpenseRepository } from "@/repositories/in-memory-expense.repository"
-import type { ExpenseRepository } from "@/models/expense.model"
+import type { ExpenseRepository } from "@/models/expense.contracts"
 import { DefaultExpenseService } from "@/services/expense.service"
 
 /** Hasil resolusi lapisan persistensi: repositori pengeluaran dan klien basis data opsional. */

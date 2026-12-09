@@ -39,18 +39,23 @@ export class AuthViewModel {
    /** Memuat sesi aktif saat ini dari gateway sambil menjaga agar respons usang tidak menimpa state baru. */
    public loadSession = async (shouldCommitState: () => boolean = () => true): Promise<void> => {
       const currentSequence = ++this.latestSessionSequence
+      const isStaleSession = (): boolean =>
+         !shouldCommitState() || currentSequence !== this.latestSessionSequence
+
       this.transitionState({ isLoading: true, errorMessage: null })
 
       try {
          const activeUser = await this.authGateway.getSession()
-         if (!shouldCommitState() || currentSequence !== this.latestSessionSequence) return
+         if (isStaleSession()) return
+
          this.transitionState({ user: activeUser, isLoading: false, errorMessage: null })
       } catch (caughtError: unknown) {
-         if (!shouldCommitState() || currentSequence !== this.latestSessionSequence) return
+         if (isStaleSession()) return
          const errorMessage = this.resolveErrorMessage(
             caughtError,
             "Unable to verify your session."
          )
+
          this.transitionState({ user: null, isLoading: false, errorMessage })
       }
    }

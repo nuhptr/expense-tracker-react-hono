@@ -41,7 +41,7 @@ expense-tracker-react-hono/
 │   │   ├── controllers/                  # HTTP request/response handlers delegating to services
 │   │   ├── database/                     # Neon PostgreSQL + Drizzle ORM client & schema definitions
 │   │   ├── middleware/                   # Auth middleware (`createRequireAuthMiddleware`) & request guards
-│   │   ├── models/                       # `expense.schema.ts` (Zod schemas) & `expense.model.ts` (`./models`)
+│   │   ├── models/                       # Zod schemas, model/DTO types & ports (barrel `./models`)
 │   │   ├── repositories/                 # Persistence contracts, `DrizzleExpenseRepository`, & `InMemoryExpenseRepository`
 │   │   ├── routes/                       # Hono route definitions & Zod validation middleware
 │   │   ├── services/                     # Business logic orchestrating repositories
@@ -89,7 +89,7 @@ expense-tracker-react-hono/
 
 | Package | Directory | Purpose |
 | :--- | :--- | :--- |
-| `@expense-tracker/server` | `apps/server` | Bun + Hono backend; owns `expense.schema.ts` and `expense.model.ts`, exporting `./models` (`@expense-tracker/server/models`) and `./app` (`ApiRoutes` for Hono RPC) directly to `@expense-tracker/web` |
+| `@expense-tracker/server` | `apps/server` | Bun + Hono backend; owns `expense.schema.ts` (Zod), `expense.model.ts` (types/DTO), and `expense.contracts.ts` (ports), exporting `./models` (barrel `index.ts` via `@expense-tracker/server/models`) and `./app` (`ApiRoutes` for Hono RPC) directly to `@expense-tracker/web` |
 | `@expense-tracker/web` | `apps/web` | React 19 + Vite + Tailwind CSS v4 MVVM frontend consuming `@expense-tracker/server/models` and `@expense-tracker/server/app` |
 
 ### TypeScript Path Aliases
@@ -146,7 +146,7 @@ Every module across `apps/server/` and `apps/web/` must adhere to all five SOLID
 
 Every source file (`.ts`, `.tsx`, `.css`) under `apps/server/` and `apps/web/src/` must remain strictly under `120` lines. Keep files small and focused by decomposing cohesive responsibilities per SRP:
 
-- **Schemas vs. Interfaces**: Separate Zod validation schemas (`apps/server/models/expense.schema.ts`) from domain/service/repository interfaces (`apps/server/models/expense.model.ts`), both re-exported through `@expense-tracker/server/models`.
+- **Schemas, Models & Ports**: Keep the layers separate per SRP: Zod validation schemas in `apps/server/models/expense.schema.ts`, data model/DTO types in `apps/server/models/expense.model.ts`, and repository/service ports in `apps/server/models/expense.contracts.ts`, all re-exported through the `apps/server/models/index.ts` barrel (`@expense-tracker/server/models`).
 - **Stylesheets & Design Tokens**: Separate CSS custom property definitions (`apps/web/src/styles/tokens.css`) from Tailwind CSS v4 `@theme` bindings and base styles (`apps/web/src/styles/index.css`).
 - **Shared Utilities & Transport Helpers**: Extract pure formatters (`apps/web/src/lib/expense-formatters.ts`), the typed Hono RPC client (`apps/web/src/lib/hono-rpc-client.ts`), and class-name helpers (`apps/web/src/lib/class-names.ts`) out of components, gateways, and ViewModels.
 - **Presentational Components**: Extract repeating or self-contained UI rows and items (such as `apps/web/src/views/components/expense-list-item.tsx`) into dedicated components rather than growing section files past `120` lines.

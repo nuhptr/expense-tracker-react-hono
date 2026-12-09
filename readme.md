@@ -11,7 +11,7 @@ The diagram in `docs/architecture.png` captures both the active 2-workspace mono
 ### Current Implementation
 
 - **Monorepo Orchestration**: **Turborepo** (`turbo.json`) + **Bun Workspaces** (`apps/*`).
-- **Backend & Shared Contracts (`apps/server`, `@expense-tracker/server`)**: Bun + Hono REST API using MVC + Repository/Service layers, a dedicated `application/` assembly folder (composition root + pure HTTP wiring), per-folder `@/*` TypeScript path aliases, Zod validation (`@hono/zod-validator`), and package exports `./models` (`@expense-tracker/server/models`) for Zod schemas/shared API DTO contracts and `./app` (`ApiRoutes`) for Hono RPC.
+- **Backend & Shared Contracts (`apps/server`, `@expense-tracker/server`)**: Bun + Hono REST API using MVC + Repository/Service layers, a dedicated `application/` assembly folder (composition root + pure HTTP wiring), per-folder `@/*` TypeScript path aliases, Zod validation (`@hono/zod-validator`), and package exports `./models` (`@expense-tracker/server/models`: Zod schemas, model/DTO types, and repository/service ports through `models/index.ts`) and `./app` (`ApiRoutes` for Hono RPC).
 - **Database (`Neon PG + Drizzle ORM`)**: Implemented via `apps/server/drizzle.config.ts` and `DrizzleExpenseRepository` (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`), with automatic fallback to `InMemoryExpenseRepository` for local development or tests when `DATABASE_URL` is a placeholder.
 - **Authentication (`Better Auth`)**: Implemented with Better Auth (`/api/auth/*`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, `createRequireAuthMiddleware` on the server, and `better-auth/react` on the frontend), replacing Kinde Auth from `docs/architecture.png`.
 - **Frontend (`apps/web`, `@expense-tracker/web`)**: React 19 + Vite 8 (Rolldown + Oxc) + React Compiler (`reactCompilerPreset`) + Tailwind CSS v4 application following MVVM (`models/`, `viewmodels/`, `views/`, `styles/`, `lib/`), powered by **Nanostores** (`nanostores` + `@nanostores/react`: `map`, `computed`, `useStore`) for reactive ViewModel state, a typed **Hono RPC** client (`hc<ApiRoutes>`) for expense requests, shadcn/ui primitives, Better Auth session flows, basic SEO metadata (`index.html`, `robots.txt`, `sitemap.xml`), and a Vite `/api` development proxy to `http://127.0.0.1:3000`.
@@ -38,7 +38,7 @@ expense-tracker-react-hono/
 │   │   ├── controllers/                  # HTTP request/response handlers
 │   │   ├── database/                     # Neon PostgreSQL + Drizzle ORM client & schema
 │   │   ├── middleware/                   # Session authorization (`createRequireAuthMiddleware`)
-│   │   ├── models/                       # Zod schemas & shared API DTO contracts (`./models`)
+│   │   ├── models/                       # Zod schemas, data model/DTO contracts & ports (barrel `./models`)
 │   │   ├── repositories/                 # Repository contracts, Drizzle & InMemory adapters
 │   │   ├── routes/                       # Hono route definitions
 │   │   ├── services/                     # Business logic layer

@@ -31,9 +31,8 @@ export class HonoRpcExpenseGateway implements ExpenseGateway {
    /** Mengambil daftar pengeluaran milik pengguna melalui endpoint RPC bertipe. */
    public async fetchExpenses(): Promise<readonly Expense[]> {
       const httpResponse = await this.rpcClient.api.expenses.$get()
-      await ensureSuccessfulRpcResponse(httpResponse)
+      const parsedPayload = await this.readResponsePayload<ExpenseCollectionResponse>(httpResponse)
 
-      const parsedPayload = (await httpResponse.json()) as ExpenseCollectionResponse
       return parsedPayload.expenses
    }
 
@@ -41,9 +40,8 @@ export class HonoRpcExpenseGateway implements ExpenseGateway {
    public async createExpense(payload: CreateExpenseInput): Promise<Expense> {
       const validatedPayload = createExpenseSchema.parse(payload)
       const httpResponse = await this.rpcClient.api.expenses.$post({ json: validatedPayload })
-      await ensureSuccessfulRpcResponse(httpResponse)
+      const parsedPayload = await this.readResponsePayload<ExpenseMutationResponse>(httpResponse)
 
-      const parsedPayload = (await httpResponse.json()) as ExpenseMutationResponse
       return parsedPayload.expense
    }
 
@@ -52,9 +50,14 @@ export class HonoRpcExpenseGateway implements ExpenseGateway {
       const httpResponse = await this.rpcClient.api.expenses[":id{[0-9]+}"].$delete({
          param: { id: String(expenseIdentifier) },
       })
-      await ensureSuccessfulRpcResponse(httpResponse)
+      const parsedPayload = await this.readResponsePayload<ExpenseMutationResponse>(httpResponse)
 
-      const parsedPayload = (await httpResponse.json()) as ExpenseMutationResponse
       return parsedPayload.expense
+   }
+
+   /** Memastikan respons RPC sukses lalu mengurai JSON sesuai kontrak DTO yang diminta. */
+   private async readResponsePayload<PayloadType>(httpResponse: Response): Promise<PayloadType> {
+      await ensureSuccessfulRpcResponse(httpResponse)
+      return (await httpResponse.json()) as PayloadType
    }
 }

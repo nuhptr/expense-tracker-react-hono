@@ -2,12 +2,8 @@
  * Lapisan layanan aplikasi asinkron yang mengimplementasikan aturan bisnis inti pengeluaran dan orkestrasi repositori.
  */
 
-import type {
-   CreateExpenseInput,
-   Expense,
-   ExpenseRepository,
-   ExpenseService,
-} from "@/models/expense.model"
+import type { ExpenseRepository, ExpenseService } from "@/models/expense.contracts"
+import type { CreateExpenseInput, Expense } from "@/models/expense.model"
 
 /**
  * Implementasi bawaan ExpenseService yang mendelegasikan persistensi ke ExpenseRepository terinjeksi.

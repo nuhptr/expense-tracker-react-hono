@@ -31,22 +31,14 @@ export function useExpenseViewModel(
       }
 
       let isMounted = true
-
-      const initializeExpenses = async () => {
-         if (!isMounted) return
-         await expenseViewModel.loadExpenses(() => isMounted)
-      }
-
-      void initializeExpenses()
+      void expenseViewModel.loadExpenses(() => isMounted)
 
       return () => {
          isMounted = false
       }
    }, [expenseViewModel, isEnabled])
 
-   const reloadExpenses = useCallback(async () => {
-      await expenseViewModel.loadExpenses()
-   }, [expenseViewModel])
+   const reloadExpenses = useCallback(() => expenseViewModel.loadExpenses(), [expenseViewModel])
 
    const createExpense = useCallback(
       (expenseInput: CreateExpenseInput) => expenseViewModel.createExpense(expenseInput),
@@ -54,9 +46,7 @@ export function useExpenseViewModel(
    )
 
    const removeExpense = useCallback(
-      async (expenseIdentifier: number) => {
-         await expenseViewModel.removeExpense(expenseIdentifier)
-      },
+      (expenseIdentifier: number) => expenseViewModel.removeExpense(expenseIdentifier),
       [expenseViewModel]
    )
 

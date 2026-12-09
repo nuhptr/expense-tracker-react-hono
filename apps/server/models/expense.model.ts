@@ -1,68 +1,48 @@
 /**
- * Titik masuk model domain server yang menggabungkan skema validasi, kontrak tipe/DTO, dan kontrak repositori/layanan SOLID asinkron.
+ * Model data pengeluaran: tipe domain dan DTO respons yang diturunkan dari skema validasi Zod.
+ * Digunakan oleh backend dan frontend melalui `@expense-tracker/server/models` sehingga konsumen
+ * dapat bergantung pada bentuk data tanpa mengimpor implementasi validasi.
  */
 
-import type { CreateExpenseInput, Expense } from "./expense.types"
+import { z as zod } from "zod"
 
-export { createExpenseSchema, expenseIdentifierSchema, expenseSchema } from "./expense.schema"
-export type {
-   CreateExpenseInput,
-   Expense,
-   ExpenseCollectionResponse,
-   ExpenseMutationResponse,
-   ExpenseSingleResponse,
-   HealthCheckResponse,
-} from "./expense.types"
+import type { createExpenseSchema, expenseSchema } from "./expense.schema"
 
 /**
- * Kontrak persistensi hanya-baca terpisah untuk kueri catatan pengeluaran milik pengguna tertentu (ISP).
+ * Representasi domain immutable dari item pengeluaran yang telah tersimpan.
  */
-export interface ExpenseReader {
-   /** Mengambil seluruh catatan pengeluaran milik pengguna tertentu. */
-   findAllByUser(userIdentifier: string): Promise<readonly Expense[]>
+export type Expense = Readonly<zod.infer<typeof expenseSchema>>
 
-   /** Mengambil satu catatan pengeluaran milik pengguna berdasarkan pengenal, atau undefined jika tidak ada. */
-   findByIdentifier(expenseIdentifier: number, userIdentifier: string): Promise<Expense | undefined>
+/**
+ * Payload masukan immutable yang dibutuhkan untuk membuat item pengeluaran baru.
+ */
+export type CreateExpenseInput = Readonly<zod.infer<typeof createExpenseSchema>>
+
+/**
+ * Kontrak respons yang dikembalikan saat menampilkan seluruh daftar pengeluaran yang dicatat.
+ */
+export interface ExpenseCollectionResponse {
+   readonly expenses: readonly Expense[]
 }
 
 /**
- * Kontrak persistensi hanya-tulis terpisah untuk memodifikasi catatan pengeluaran milik pengguna tertentu (ISP).
+ * Kontrak respons yang dikembalikan saat mengambil satu pengeluaran berdasarkan pengenal.
  */
-export interface ExpenseWriter {
-   /** Menyimpan catatan pengeluaran baru milik pengguna dan mengembalikan entitas tersimpan. */
-   create(createExpenseInput: CreateExpenseInput, userIdentifier: string): Promise<Expense>
-
-   /** Menghapus catatan pengeluaran milik pengguna berdasarkan pengenal dan mengembalikannya, atau undefined jika tidak ada. */
-   deleteByIdentifier(
-      expenseIdentifier: number,
-      userIdentifier: string
-   ): Promise<Expense | undefined>
+export interface ExpenseSingleResponse {
+   readonly expense: Expense
 }
 
 /**
- * Abstraksi persistensi terpadu yang menggabungkan kemampuan baca dan tulis pengeluaran (DIP/LSP).
+ * Kontrak respons yang dikembalikan setelah membuat atau menghapus catatan pengeluaran.
  */
-export interface ExpenseRepository extends ExpenseReader, ExpenseWriter {}
+export interface ExpenseMutationResponse {
+   readonly message: string
+   readonly expense: Expense
+}
 
 /**
- * Kontrak layanan bisnis asinkron yang mengenkapsulasi kasus penggunaan aplikasi pengeluaran per pengguna (DIP).
+ * Kontrak respons yang dikembalikan oleh endpoint pemeriksaan kesehatan aplikasi.
  */
-export interface ExpenseService {
-   /** Mengembalikan seluruh pengeluaran milik pengguna yang tercatat di dalam sistem. */
-   listExpenses(userIdentifier: string): Promise<readonly Expense[]>
-
-   /** Mengambil satu pengeluaran milik pengguna berdasarkan pengenal numerik, atau undefined jika tidak ditemukan. */
-   getExpenseByIdentifier(
-      expenseIdentifier: number,
-      userIdentifier: string
-   ): Promise<Expense | undefined>
-
-   /** Memvalidasi, menormalisasi, dan menyimpan catatan pengeluaran baru milik pengguna. */
-   createExpense(createExpenseInput: CreateExpenseInput, userIdentifier: string): Promise<Expense>
-
-   /** Menghapus pengeluaran milik pengguna berdasarkan pengenal numerik dan mengembalikannya, atau undefined jika tidak ditemukan. */
-   deleteExpenseByIdentifier(
-      expenseIdentifier: number,
-      userIdentifier: string
-   ): Promise<Expense | undefined>
+export interface HealthCheckResponse {
+   readonly message: string
 }

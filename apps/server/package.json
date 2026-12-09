@@ -5,7 +5,7 @@
    "type": "module",
    "exports": {
       "./app": "./app.ts",
-      "./models": "./models/expense.model.ts"
+      "./models": "./models/index.ts"
    },
    "scripts": {
       "dev": "bun --watch index.ts",

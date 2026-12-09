@@ -36,17 +36,22 @@ export class ExpenseViewModel {
    /** Mengambil data pengeluaran dari gateway dan memperbarui store sambil mencegah respons usang. */
    public loadExpenses = async (shouldCommitState: () => boolean = () => true): Promise<void> => {
       const currentLoadSequence = ++this.latestLoadSequence
+      const isStaleResponse = (): boolean =>
+         !shouldCommitState() || currentLoadSequence !== this.latestLoadSequence
       transitionExpenseCoreState(this.coreStore, { isLoading: true, errorMessage: null })
+
       try {
          const loadedExpenses = await this.expenseGateway.fetchExpenses()
-         if (!shouldCommitState() || currentLoadSequence !== this.latestLoadSequence) return
+         if (isStaleResponse()) return
+
          transitionExpenseCoreState(this.coreStore, {
             expenses: loadedExpenses,
             isLoading: false,
             errorMessage: null,
          })
       } catch (caughtError: unknown) {
-         if (!shouldCommitState() || currentLoadSequence !== this.latestLoadSequence) return
+         if (isStaleResponse()) return
+
          transitionExpenseCoreState(this.coreStore, {
             isLoading: false,
             errorMessage: resolveExpenseErrorMessage(
@@ -67,12 +72,14 @@ export class ExpenseViewModel {
             isCreatingExpense: false,
             errorMessage: null,
          })
+
          return true
       } catch (caughtError: unknown) {
          transitionExpenseCoreState(this.coreStore, {
             isCreatingExpense: false,
             errorMessage: resolveExpenseErrorMessage(caughtError, "Unable to add the expense."),
          })
+
          return false
       }
    }

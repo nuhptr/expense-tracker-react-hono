@@ -5,11 +5,11 @@
 import type { Context } from "hono"
 
 import type { AuthenticatedVariables } from "@/middleware/auth.middleware"
+import type { ExpenseService } from "@/models/expense.contracts"
 import type {
    CreateExpenseInput,
    ExpenseCollectionResponse,
    ExpenseMutationResponse,
-   ExpenseService,
    ExpenseSingleResponse,
 } from "@/models/expense.model"
 
@@ -25,24 +25,25 @@ export class ExpenseController {
 
    /** Menangani permintaan GET untuk mengambil seluruh koleksi pengeluaran milik pengguna aktif. */
    public async listExpenses(context: AuthenticatedContext) {
-      const authenticatedUser = context.get("authenticatedUser")
-      const expenses = await this.expenseService.listExpenses(authenticatedUser.id)
+      const expenses = await this.expenseService.listExpenses(this.resolveUserIdentifier(context))
       const responsePayload: ExpenseCollectionResponse = { expenses }
+
       return context.json(responsePayload)
    }
 
    /** Menangani permintaan GET untuk satu pengeluaran milik pengguna aktif berdasarkan id numerik. */
    public async getExpenseByIdentifier(context: AuthenticatedContext) {
-      const authenticatedUser = context.get("authenticatedUser")
-      const expenseIdentifier = Number.parseInt(context.req.param("id"), 10)
       const expense = await this.expenseService.getExpenseByIdentifier(
-         expenseIdentifier,
-         authenticatedUser.id
+         this.resolveExpenseIdentifier(context),
+         this.resolveUserIdentifier(context)
       )
+
       if (!expense) {
          return context.notFound()
       }
+
       const responsePayload: ExpenseSingleResponse = { expense }
+
       return context.json(responsePayload)
    }
 
@@ -51,10 +52,9 @@ export class ExpenseController {
       context: AuthenticatedContext,
       createExpenseInput: CreateExpenseInput
    ) {
-      const authenticatedUser = context.get("authenticatedUser")
       const createdExpense = await this.expenseService.createExpense(
          createExpenseInput,
-         authenticatedUser.id
+         this.resolveUserIdentifier(context)
       )
       const responsePayload: ExpenseMutationResponse = {
          message: "Expense created successfully",
@@ -66,11 +66,9 @@ export class ExpenseController {
 
    /** Menangani permintaan DELETE untuk menghapus pengeluaran milik pengguna berdasarkan id numerik. */
    public async deleteExpenseByIdentifier(context: AuthenticatedContext) {
-      const authenticatedUser = context.get("authenticatedUser")
-      const expenseIdentifier = Number.parseInt(context.req.param("id"), 10)
       const deletedExpense = await this.expenseService.deleteExpenseByIdentifier(
-         expenseIdentifier,
-         authenticatedUser.id
+         this.resolveExpenseIdentifier(context),
+         this.resolveUserIdentifier(context)
       )
       if (!deletedExpense) {
          return context.notFound()
@@ -81,5 +79,15 @@ export class ExpenseController {
       }
 
       return context.json(responsePayload)
+   }
+
+   /** Mengambil pengenal pengguna terautentikasi yang disisipkan middleware sesi. */
+   private resolveUserIdentifier(context: AuthenticatedContext): string {
+      return context.get("authenticatedUser").id
+   }
+
+   /** Mengurai parameter rute `id` menjadi pengenal pengeluaran numerik. */
+   private resolveExpenseIdentifier(context: AuthenticatedContext): number {
+      return Number.parseInt(context.req.param("id"), 10)
    }
 }

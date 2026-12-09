@@ -1,6 +1,6 @@
 /**
  * Kumpulan skema validasi Zod untuk pengeluaran yang aman dikonsumsi browser maupun server.
- * Kontrak tipe dan DTO turunannya berada di `expense.types.ts` dan diekspor ulang bersama skema
+ * Kontrak tipe dan DTO turunannya berada di `expense.model.ts` dan diekspor ulang bersama skema
  * melalui `@expense-tracker/server/models` bagi konsumen backend maupun frontend.
  */
 

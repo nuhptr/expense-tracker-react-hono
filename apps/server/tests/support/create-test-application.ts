@@ -7,7 +7,7 @@ import { ExpenseController } from "@/controllers/expense.controller"
 import { createHttpApplication } from "@/application/create-http-application"
 
 import type { SessionResolver } from "@/middleware/auth.middleware"
-import type { ExpenseRepository } from "@/models/expense.model"
+import type { ExpenseRepository } from "@/models/expense.contracts"
 
 import { InMemoryExpenseRepository } from "@/repositories/in-memory-expense.repository"
 import { DefaultExpenseService } from "@/services/expense.service"

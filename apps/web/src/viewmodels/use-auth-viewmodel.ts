@@ -21,11 +21,7 @@ export function useAuthViewModel(authViewModel: AuthViewModel): UseAuthViewModel
 
    useEffect(() => {
       let isMounted = true
-      const initializeSession = async () => {
-         if (!isMounted) return
-         await authViewModel.loadSession(() => isMounted)
-      }
-      void initializeSession()
+      void authViewModel.loadSession(() => isMounted)
       return () => {
          isMounted = false
       }
