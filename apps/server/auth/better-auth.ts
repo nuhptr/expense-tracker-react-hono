@@ -8,7 +8,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import type { ServerEnvironment } from "@/config/environment"
 import type { DatabaseClient } from "@/database/client"
 import * as schema from "@/database/schema"
-import { sendVerificationEmail } from "./email"
+import { sendVerificationEmail } from "@/auth/email"
 
 interface OAuthProviderCredentials {
    readonly clientId: string
