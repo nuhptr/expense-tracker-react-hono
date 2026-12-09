@@ -2,6 +2,6 @@
 <!-- Ganti domain di bawah dengan URL produksi sebelum deploy. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://expense-tracker.example.com/</loc>
+    <loc>https://expense-tracker-react-hono-eta.vercel.app/</loc>
   </url>
 </urlset>
