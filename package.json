@@ -1,0 +1,25 @@
+{
+   "name": "expense-tracker-react-hono",
+   "private": true,
+   "type": "module",
+   "packageManager": "bun@1.4.5",
+   "workspaces": [
+      "apps/*"
+   ],
+   "scripts": {
+      "dev": "turbo run dev",
+      "dev:server": "turbo run dev --filter=@expense-tracker/server",
+      "dev:web": "turbo run dev --filter=@expense-tracker/web",
+      "build": "turbo run build",
+      "typecheck": "turbo run typecheck",
+      "lint": "turbo run lint",
+      "test": "turbo run test",
+      "format": "prettier --write .",
+      "format:check": "prettier --check ."
+   },
+   "devDependencies": {
+      "prettier": "^3.5.0",
+      "turbo": "^2.5.0",
+      "typescript": "^5.7.2"
+   }
+}
