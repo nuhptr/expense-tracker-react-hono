@@ -1,4 +1,4 @@
-# Expense Tracker Web (`@expense-tracker/web`)
+# Expense Tracker Frontend (`@expense-tracker/frontend`)
 
 React 19 + Vite 8 (Rolldown + Oxc) + React Compiler (`reactCompilerPreset`) + Tailwind CSS v4 frontend workspace for `expense-tracker-react-hono`, organized with an **MVVM** directory structure, **Nanostores** (`nanostores` + `@nanostores/react`) reactive ViewModels, **Better Auth** (`better-auth/react`) session integration, and shadcn/ui primitives. Consumes Zod schemas, API DTO contracts, and Hono RPC route types directly from `@expense-tracker/server`.
 
@@ -7,7 +7,7 @@ React 19 + Vite 8 (Rolldown + Oxc) + React Compiler (`reactCompilerPreset`) + Ta
 ## MVVM Structure (`src/`)
 
 ```text
-apps/web/src/
+frontend/src/
 ├── models/             # Auth & expense domain contracts (`auth.model.ts`, `auth.gateway.ts`, `expense.model.ts`, `expense.gateway.ts`)
 ├── viewmodels/         # Nanostores (`map`, `computed`) & `useStore` hooks (`auth.viewmodel.ts`, `use-auth-viewmodel.ts`, `expense.viewmodel.ts`, `use-expense-viewmodel.ts`)
 ├── views/
@@ -35,7 +35,7 @@ Authentication is wired through strict MVVM layers:
 
 ## Reactive State Management (Nanostores)
 
-ViewModel state in `@expense-tracker/web` is powered by **Nanostores** (`nanostores` + `@nanostores/react`) so business state remains framework-agnostic and cleanly separated from React rendering:
+ViewModel state in `@expense-tracker/frontend` is powered by **Nanostores** (`nanostores` + `@nanostores/react`) so business state remains framework-agnostic and cleanly separated from React rendering:
 
 - **`map` (`nanostores`)**: Holds reactive object state inside `AuthViewModel` and `ExpenseViewModel`.
 - **`computed` (`nanostores`)**: Derives read-only computed state (such as formatted expense totals and summary slices) automatically from underlying stores.
@@ -45,7 +45,7 @@ ViewModel state in `@expense-tracker/web` is powered by **Nanostores** (`nanosto
 
 ## Path Aliases & Shared Contracts
 
-Path aliases are configured in `apps/web/tsconfig.app.json` and `apps/web/vite.config.ts` without the deprecated `baseUrl` compiler option:
+Path aliases are configured in `frontend/tsconfig.app.json` and `frontend/vite.config.ts` without the deprecated `baseUrl` compiler option:
 
 | Alias / Export | Path / Source |
 | :--- | :--- |
@@ -55,7 +55,7 @@ Path aliases are configured in `apps/web/tsconfig.app.json` and `apps/web/vite.c
 | `@views/*` | `./src/views/*` |
 | `@styles/*` | `./src/styles/*` |
 | `@lib/*` | `./src/lib/*` |
-| `@expense-tracker/server/models` | Shared Zod schemas and API DTO contracts exported from `apps/server` |
+| `@expense-tracker/server/models` | Shared Zod schemas and API DTO contracts exported from `server` |
 | `@expense-tracker/server/app` | Exported `ApiRoutes` type consumed by the typed Hono RPC client |
 
 ---
@@ -73,13 +73,13 @@ Expense requests use **Hono RPC** instead of hand-written fetch URLs:
 
 ## SEO
 
-Basic SEO is configured in `apps/web/index.html` (title, description, robots, theme-color, Open Graph) plus static `apps/web/public/robots.txt` and `apps/web/public/sitemap.xml`. Update the sitemap domain to the production URL before deploying.
+Basic SEO is configured in `frontend/index.html` (title, description, robots, theme-color, Open Graph) plus static `frontend/public/robots.txt` and `frontend/public/sitemap.xml`. Update the sitemap domain to the production URL before deploying.
 
 ---
 
 ## Vite API Proxy
 
-During local development, `apps/web/vite.config.ts` configures a `/api` proxy targeting `http://127.0.0.1:3000` so both `/api/auth/*` and `/api/expenses/*` requests forward seamlessly to `@expense-tracker/server` with session cookies preserved and without CORS issues.
+During local development, `frontend/vite.config.ts` configures a `/api` proxy targeting `http://127.0.0.1:3000` so both `/api/auth/*` and `/api/expenses/*` requests forward seamlessly to `@expense-tracker/server` with session cookies preserved and without CORS issues.
 
 ---
 
@@ -102,17 +102,17 @@ Run via Turborepo from the repository root:
 
 | Command | Description |
 | :--- | :--- |
-| `bun run dev:web` | Start Vite dev server (`turbo run dev --filter=@expense-tracker/web`) |
-| `bun run build` | Build all workspaces including `@expense-tracker/web` |
+| `bun run dev:frontend` | Start Vite dev server (`turbo run dev --filter=@expense-tracker/frontend`) |
+| `bun run build` | Build all workspaces including `@expense-tracker/frontend` |
 | `bun run typecheck` | Run TypeScript checks across all workspaces |
 | `bun run lint` | Run ESLint checks across all workspaces |
 
-Or run directly inside `apps/web/`:
+Or run directly inside `frontend/`:
 
 | Script | Command | Description |
 | :--- | :--- | :--- |
 | `dev` | `bun run dev` | Start Vite dev server (`vite`) |
 | `typecheck` | `bun run typecheck` | Run TypeScript checks (`tsc -b --noEmit`) |
-| `lint` | `bun run lint` | Run ESLint across `apps/web/` |
+| `lint` | `bun run lint` | Run ESLint across `frontend/` |
 | `build` | `bun run build` | Build production assets (`tsc -b && vite build`) |
 | `preview` | `bun run preview` | Preview production build (`vite preview`) |

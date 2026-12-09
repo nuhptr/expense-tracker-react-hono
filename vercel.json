@@ -3,10 +3,10 @@
    "bunVersion": "1.4.5",
    "services": {
       "server": {
-         "root": "apps/server",
+         "root": "server",
          "framework": "hono",
          "entrypoint": "app.ts",
-         "installCommand": "cd ../.. && bun install",
+         "installCommand": "cd .. && bun install",
          "functions": {
             "app.ts": {
                "includeFiles": "node_modules/@better-auth/**/*"
@@ -14,7 +14,7 @@
          }
       },
       "web": {
-         "root": "apps/web",
+         "root": "frontend",
          "framework": "vite"
       }
    },

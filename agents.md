@@ -10,11 +10,11 @@ Refer to `docs/architecture.png` for the full system blueprint. Keep a strict di
 
 ### Currently Implemented
 
-- **Monorepo & Task Orchestration**: **Turborepo** (`turbo.json`) + **Bun Workspaces** (`apps/*`), consisting of two workspaces: `apps/server` (`@expense-tracker/server`) and `apps/web` (`@expense-tracker/web`).
-- **Backend Runtime, Contracts & Framework (`apps/server`, `@expense-tracker/server`)**: Bun + Hono REST API structured with **MVC + Repository/Service** layers, a dedicated `application/` assembly folder (composition root + pure HTTP wiring), and strict **Zod** schema validation via `@hono/zod-validator`. Server source uses per-folder `@/*` TypeScript path aliases (`apps/server/tsconfig.json`). `@expense-tracker/server` owns the Zod validation schemas and shared API DTO contracts, exporting `./models` (`@expense-tracker/server/models`) and `./app` (`ApiRoutes` type from `apps/server/app.ts`) directly to `@expense-tracker/web`.
-- **Relational Database & Persistence**: **Neon PostgreSQL + Drizzle ORM** (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `apps/server/drizzle.config.ts`, `DrizzleExpenseRepository`), with `InMemoryExpenseRepository` retained as a fallback/test adapter when `DATABASE_URL` is unset or a placeholder.
-- **Authentication & Authorization**: **Better Auth** (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, `/api/auth/*`, `createRequireAuthMiddleware` on the Hono backend, and `better-auth/react` client in `apps/web`), replacing Kinde Auth shown in `docs/architecture.png`.
-- **Frontend Stack (`apps/web`, `@expense-tracker/web`)**: React 19 + Vite 8 (Rolldown + Oxc) + React Compiler (`reactCompilerPreset`) + Tailwind CSS v4 structured using **MVVM** (`models/`, `viewmodels/`, `views/`, `styles/`, `lib/`), **Nanostores** (`nanostores` + `@nanostores/react`: `map`, `computed`, `useStore`) for reactive ViewModel state, a typed **Hono RPC** client (`hc<ApiRoutes>` in `lib/hono-rpc-client.ts`) for expense requests, and a Vite `/api` development proxy forwarding requests to `http://127.0.0.1:3000`.
+- **Monorepo & Task Orchestration**: **Turborepo** (`turbo.json`) + **Bun Workspaces** (`server`, `frontend`), consisting of two workspaces: `server` (`@expense-tracker/server`) and `frontend` (`@expense-tracker/frontend`).
+- **Backend Runtime, Contracts & Framework (`server`, `@expense-tracker/server`)**: Bun + Hono REST API structured with **MVC + Repository/Service** layers, a dedicated `application/` assembly folder (composition root + pure HTTP wiring), and strict **Zod** schema validation via `@hono/zod-validator`. Server source uses per-folder `@/*` TypeScript path aliases (`server/tsconfig.json`). `@expense-tracker/server` owns the Zod validation schemas and shared API DTO contracts, exporting `./models` (`@expense-tracker/server/models`) and `./app` (`ApiRoutes` type from `server/app.ts`) directly to `@expense-tracker/frontend`.
+- **Relational Database & Persistence**: **Neon PostgreSQL + Drizzle ORM** (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `server/drizzle.config.ts`, `DrizzleExpenseRepository`), with `InMemoryExpenseRepository` retained as a fallback/test adapter when `DATABASE_URL` is unset or a placeholder.
+- **Authentication & Authorization**: **Better Auth** (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, `/api/auth/*`, `createRequireAuthMiddleware` on the Hono backend, and `better-auth/react` client in `frontend`), replacing Kinde Auth shown in `docs/architecture.png`.
+- **Frontend Stack (`frontend`, `@expense-tracker/frontend`)**: React 19 + Vite 8 (Rolldown + Oxc) + React Compiler (`reactCompilerPreset`) + Tailwind CSS v4 structured using **MVVM** (`models/`, `viewmodels/`, `views/`, `styles/`, `lib/`), **Nanostores** (`nanostores` + `@nanostores/react`: `map`, `computed`, `useStore`) for reactive ViewModel state, a typed **Hono RPC** client (`hc<ApiRoutes>` in `lib/hono-rpc-client.ts`) for expense requests, and a Vite `/api` development proxy forwarding requests to `http://127.0.0.1:3000`.
 - **UI Primitives**: shadcn/ui (`new-york` style) + Radix UI (`@radix-ui/react-slot`) + `lucide-react` + `class-variance-authority` + `tailwind-merge`.
 
 ### Planned Architecture Roadmap (Shown in `docs/architecture.png`)
@@ -32,69 +32,68 @@ Keep the folder hierarchy flat, shallow, and lowercase kebab-case. Do not introd
 ```text
 expense-tracker-react-hono/
 ├── docs/
-│   └── architecture.png                  # System architecture diagram (current + roadmap)
-├── apps/
-│   ├── server/                           # @expense-tracker/server (Bun + Hono, MVC + Repository/Service)
-│   │   ├── application/                  # Composition root (`create-server-application.ts`) & HTTP assembly (`create-http-application.ts`)
-│   │   ├── auth/                         # Better Auth server configuration & `/api/auth/*` integration
-│   │   ├── config/                       # Environment configuration & validation helpers
-│   │   ├── controllers/                  # HTTP request/response handlers delegating to services
-│   │   ├── database/                     # Neon PostgreSQL + Drizzle ORM client & schema definitions
-│   │   ├── middleware/                   # Auth middleware (`createRequireAuthMiddleware`) & request guards
-│   │   ├── models/                       # Zod schemas, model/DTO types & ports (barrel `./models`)
-│   │   ├── repositories/                 # Persistence contracts, `DrizzleExpenseRepository`, & `InMemoryExpenseRepository`
-│   │   ├── routes/                       # Hono route definitions & Zod validation middleware
-│   │   ├── services/                     # Business logic orchestrating repositories
-│   │   ├── tests/                        # Bun test suites (`bun test`)
-│   │   ├── drizzle/                      # Generated Drizzle SQL migrations
-│   │   ├── .env.example                  # Environment variable template (Neon DB + Better Auth)
-│   │   ├── app.ts                        # Thin Hono entry exporting `ApiRoutes` (`./app`)
-│   │   ├── drizzle.config.ts             # Drizzle Kit schema & migration configuration
-│   │   ├── index.ts                      # Bun.serve entrypoint
-│   │   ├── package.json                  # Workspace manifest (`@expense-tracker/server`)
-│   │   └── tsconfig.json                 # Server TypeScript config & per-folder `@/*` aliases
-│   └── web/                              # @expense-tracker/web (React 19 + Vite + Tailwind CSS v4, MVVM)
-│       ├── public/                       # Static public assets
-│       ├── src/
-│       │   ├── models/                   # Domain interfaces, gateways (`auth.model.ts`, `auth.gateway.ts`, `expense.*`)
-│       │   ├── viewmodels/               # Nanostores (`map`, `computed`) & `useStore` hooks (`auth.viewmodel.ts`, `use-auth-viewmodel.ts`, `expense.*`)
-│       │   ├── views/
-│       │   │   ├── layouts/              # Page shell layouts
-│       │   │   ├── components/           # UI primitives (`ui/`), `auth-card.tsx`, `form-field.tsx`, `session-banner.tsx`, `expense-list-item.tsx`
-│       │   │   └── sections/             # Domain page sections composed from components
-│       │   ├── styles/                   # Tailwind CSS v4 `index.css` (`@theme`) & `tokens.css` (CSS variables)
-│       │   ├── lib/                      # Shared utilities (`auth-client.ts`, `class-names.ts`, `hono-rpc-client.ts`, `expense-formatters.ts`)
-│       │   ├── App.tsx                   # Root application view
-│       │   └── main.tsx                  # React DOM mount entrypoint
-│       ├── components.json               # shadcn/ui configuration
-│       ├── eslint.config.js              # ESLint configuration
-│       ├── index.html                    # Vite HTML template
-│       ├── package.json                  # Workspace manifest (`@expense-tracker/web`)
-│       ├── readme.md                     # Web app documentation (strictly lowercase)
-│       ├── tsconfig.app.json             # App TypeScript config & path aliases
-│       ├── tsconfig.json                 # Web TypeScript references
-│       ├── tsconfig.node.json            # Vite/Node TypeScript config
-│       └── vite.config.ts                # Vite plugins, path aliases, & `/api` proxy
+│   └── architecture.png     # System architecture diagram (current + roadmap)
+├── server/                  # @expense-tracker/server (Bun + Hono, MVC + Repository/Service)
+│   ├── application/         # Composition root (`create-server-application.ts`) & HTTP assembly (`create-http-application.ts`)
+│   ├── auth/                # Better Auth server configuration & `/api/auth/*` integration
+│   ├── config/              # Environment configuration & validation helpers
+│   ├── controllers/         # HTTP request/response handlers delegating to services
+│   ├── database/            # Neon PostgreSQL + Drizzle ORM client & schema definitions
+│   ├── middleware/          # Auth middleware (`createRequireAuthMiddleware`) & request guards
+│   ├── models/              # Zod schemas, model/DTO types & ports (barrel `./models`)
+│   ├── repositories/        # Persistence contracts, `DrizzleExpenseRepository`, & `InMemoryExpenseRepository`
+│   ├── routes/              # Hono route definitions & Zod validation middleware
+│   ├── services/            # Business logic orchestrating repositories
+│   ├── tests/               # Bun test suites (`bun test`)
+│   ├── drizzle/             # Generated Drizzle SQL migrations
+│   ├── .env.example         # Environment variable template (Neon DB + Better Auth)
+│   ├── app.ts               # Thin Hono entry exporting `ApiRoutes` (`./app`)
+│   ├── drizzle.config.ts    # Drizzle Kit schema & migration configuration
+│   ├── index.ts             # Bun.serve entrypoint
+│   ├── package.json         # Workspace manifest (`@expense-tracker/server`)
+│   └── tsconfig.json        # Server TypeScript config & per-folder `@/*` aliases
+├── frontend/                # @expense-tracker/frontend (React 19 + Vite + Tailwind CSS v4, MVVM)
+│   ├── public/              # Static public assets
+│   ├── src/
+│   │   ├── models/          # Domain interfaces, gateways (`auth.model.ts`, `auth.gateway.ts`, `expense.*`)
+│   │   ├── viewmodels/      # Nanostores (`map`, `computed`) & `useStore` hooks (`auth.viewmodel.ts`, `use-auth-viewmodel.ts`, `expense.*`)
+│   │   ├── views/
+│   │   │   ├── layouts/     # Page shell layouts
+│   │   │   ├── components/  # UI primitives (`ui/`), `auth-card.tsx`, `form-field.tsx`, `session-banner.tsx`, `expense-list-item.tsx`
+│   │   │   └── sections/    # Domain page sections composed from components
+│   │   ├── styles/          # Tailwind CSS v4 `index.css` (`@theme`) & `tokens.css` (CSS variables)
+│   │   ├── lib/             # Shared utilities (`auth-client.ts`, `class-names.ts`, `hono-rpc-client.ts`, `expense-formatters.ts`)
+│   │   ├── App.tsx          # Root application view
+│   │   └── main.tsx         # React DOM mount entrypoint
+│   ├── components.json      # shadcn/ui configuration
+│   ├── eslint.config.js     # ESLint configuration
+│   ├── index.html           # Vite HTML template
+│   ├── package.json         # Workspace manifest (`@expense-tracker/frontend`)
+│   ├── readme.md            # Web app documentation (strictly lowercase)
+│   ├── tsconfig.app.json    # App TypeScript config & path aliases
+│   ├── tsconfig.json        # Web TypeScript references
+│   ├── tsconfig.node.json   # Vite/Node TypeScript config
+│   └── vite.config.ts       # Vite plugins, path aliases, & `/api` proxy
 ├── .gitignore
-├── .prettierignore                       # Ignored build, lockfile, cache, and asset paths
-├── .prettierrc                           # Shared Prettier formatting configuration
-├── agents.md                             # Engineering guide for agents (strictly lowercase)
-├── bun.lock                              # Monorepo Bun lockfile
-├── package.json                          # Root workspace & Turborepo scripts
-├── readme.md                             # Repository documentation (strictly lowercase)
-└── turbo.json                            # Turborepo v2 task pipeline (`tasks`)
+├── .prettierignore          # Ignored build, lockfile, cache, and asset paths
+├── .prettierrc              # Shared Prettier formatting configuration
+├── agents.md                # Engineering guide for agents (strictly lowercase)
+├── bun.lock                 # Monorepo Bun lockfile
+├── package.json             # Root workspace & Turborepo scripts
+├── readme.md                # Repository documentation (strictly lowercase)
+└── turbo.json               # Turborepo v2 task pipeline (`tasks`)
 ```
 
 ### Workspace Packages & Exports
 
 | Package | Directory | Purpose |
 | :--- | :--- | :--- |
-| `@expense-tracker/server` | `apps/server` | Bun + Hono backend; owns `expense.schema.ts` (Zod), `expense.model.ts` (types/DTO), and `expense.contracts.ts` (ports), exporting `./models` (barrel `index.ts` via `@expense-tracker/server/models`) and `./app` (`ApiRoutes` for Hono RPC) directly to `@expense-tracker/web` |
-| `@expense-tracker/web` | `apps/web` | React 19 + Vite + Tailwind CSS v4 MVVM frontend consuming `@expense-tracker/server/models` and `@expense-tracker/server/app` |
+| `@expense-tracker/server` | `server` | Bun + Hono backend; owns `expense.schema.ts` (Zod), `expense.model.ts` (types/DTO), and `expense.contracts.ts` (ports), exporting `./models` (barrel `index.ts` via `@expense-tracker/server/models`) and `./app` (`ApiRoutes` for Hono RPC) directly to `@expense-tracker/frontend` |
+| `@expense-tracker/frontend` | `frontend` | React 19 + Vite + Tailwind CSS v4 MVVM frontend consuming `@expense-tracker/server/models` and `@expense-tracker/server/app` |
 
 ### TypeScript Path Aliases
 
-**Frontend (`apps/web/`)** — configured in `apps/web/tsconfig.app.json` and `apps/web/vite.config.ts` **without** the deprecated `baseUrl` option:
+**Frontend (`frontend/`)** — configured in `frontend/tsconfig.app.json` and `frontend/vite.config.ts` **without** the deprecated `baseUrl` option:
 
 | Alias | Target |
 | :--- | :--- |
@@ -105,7 +104,7 @@ expense-tracker-react-hono/
 | `@styles/*` | `./src/styles/*` |
 | `@lib/*` | `./src/lib/*` |
 
-**Backend (`apps/server/`)** — configured as explicit per-folder mappings in `apps/server/tsconfig.json` (no `baseUrl`), resolved by both `tsc --noEmit` and the Bun runtime. Keep same-folder imports as `./...` and never alias the shared `models/` surface from `apps/web`, which resolves it through its own `@` alias:
+**Backend (`server/`)** — configured as explicit per-folder mappings in `server/tsconfig.json` (no `baseUrl`), resolved by both `tsc --noEmit` and the Bun runtime. Keep same-folder imports as `./...` and never alias the shared `models/` surface from `frontend`, which resolves it through its own `@` alias:
 
 | Alias | Target |
 | :--- | :--- |
@@ -120,7 +119,7 @@ expense-tracker-react-hono/
 | `@/routes/*` | `./routes/*` |
 | `@/services/*` | `./services/*` |
 
-`apps/web/tsconfig.app.json` mirrors these backend aliases so the type-only import of `ApiRoutes` from `@expense-tracker/server/app` can be type-checked without pulling unresolved `@/` specifiers. Do not use those mirrored backend aliases in web application code; web code continues to use `@models/*`, `@viewmodels/*`, `@views/*`, `@styles/*`, and `@lib/*`.
+`frontend/tsconfig.app.json` mirrors these backend aliases so the type-only import of `ApiRoutes` from `@expense-tracker/server/app` can be type-checked without pulling unresolved `@/` specifiers. Do not use those mirrored backend aliases in web application code; web code continues to use `@models/*`, `@viewmodels/*`, `@views/*`, `@styles/*`, and `@lib/*`.
 
 ---
 
@@ -128,11 +127,11 @@ expense-tracker-react-hono/
 
 ### 3.1 SOLID Principles (Backend MVC & Frontend MVVM)
 
-Every module across `apps/server/` and `apps/web/` must adhere to all five SOLID principles:
+Every module across `server/` and `frontend/` must adhere to all five SOLID principles:
 
 1. **Single Responsibility Principle (SRP)**:
-   - Backend (`apps/server/`): `application/` owns the composition root (dependency wiring) and pure HTTP assembly (CORS, health check, route mounting); `models/` own Zod schemas, domain interfaces, and shared API DTO contracts; `repositories/` handle data access; `services/` enforce domain rules; `controllers/` map HTTP requests/responses; `routes/` wire endpoints and validators.
-   - Frontend (`apps/web/src/`): `models/` define domain contracts and API gateways; `viewmodels/` manage reactive state and side effects using **Nanostores** (`map`, `computed`) bound to React via `@nanostores/react` (`useStore`); `views/` render UI cleanly without embedded API calls or hardcoded datasets.
+   - Backend (`server/`): `application/` owns the composition root (dependency wiring) and pure HTTP assembly (CORS, health check, route mounting); `models/` own Zod schemas, domain interfaces, and shared API DTO contracts; `repositories/` handle data access; `services/` enforce domain rules; `controllers/` map HTTP requests/responses; `routes/` wire endpoints and validators.
+   - Frontend (`frontend/src/`): `models/` define domain contracts and API gateways; `viewmodels/` manage reactive state and side effects using **Nanostores** (`map`, `computed`) bound to React via `@nanostores/react` (`useStore`); `views/` render UI cleanly without embedded API calls or hardcoded datasets.
 2. **Open/Closed Principle (OCP)**:
    - Extend behavior via interfaces, composition, slots, and variants (`class-variance-authority`) rather than editing core primitives or duplicating conditionals.
 3. **Liskov Substitution Principle (LSP)**:
@@ -144,12 +143,12 @@ Every module across `apps/server/` and `apps/web/` must adhere to all five SOLID
 
 ### 3.2 File Size & Modularity (`< 120` Lines)
 
-Every source file (`.ts`, `.tsx`, `.css`) under `apps/server/` and `apps/web/src/` must remain strictly under `120` lines. Keep files small and focused by decomposing cohesive responsibilities per SRP:
+Every source file (`.ts`, `.tsx`, `.css`) under `server/` and `frontend/src/` must remain strictly under `120` lines. Keep files small and focused by decomposing cohesive responsibilities per SRP:
 
-- **Schemas, Models & Ports**: Keep the layers separate per SRP: Zod validation schemas in `apps/server/models/expense.schema.ts`, data model/DTO types in `apps/server/models/expense.model.ts`, and repository/service ports in `apps/server/models/expense.contracts.ts`, all re-exported through the `apps/server/models/index.ts` barrel (`@expense-tracker/server/models`).
-- **Stylesheets & Design Tokens**: Separate CSS custom property definitions (`apps/web/src/styles/tokens.css`) from Tailwind CSS v4 `@theme` bindings and base styles (`apps/web/src/styles/index.css`).
-- **Shared Utilities & Transport Helpers**: Extract pure formatters (`apps/web/src/lib/expense-formatters.ts`), the typed Hono RPC client (`apps/web/src/lib/hono-rpc-client.ts`), and class-name helpers (`apps/web/src/lib/class-names.ts`) out of components, gateways, and ViewModels.
-- **Presentational Components**: Extract repeating or self-contained UI rows and items (such as `apps/web/src/views/components/expense-list-item.tsx`) into dedicated components rather than growing section files past `120` lines.
+- **Schemas, Models & Ports**: Keep the layers separate per SRP: Zod validation schemas in `server/models/expense.schema.ts`, data model/DTO types in `server/models/expense.model.ts`, and repository/service ports in `server/models/expense.contracts.ts`, all re-exported through the `server/models/index.ts` barrel (`@expense-tracker/server/models`).
+- **Stylesheets & Design Tokens**: Separate CSS custom property definitions (`frontend/src/styles/tokens.css`) from Tailwind CSS v4 `@theme` bindings and base styles (`frontend/src/styles/index.css`).
+- **Shared Utilities & Transport Helpers**: Extract pure formatters (`frontend/src/lib/expense-formatters.ts`), the typed Hono RPC client (`frontend/src/lib/hono-rpc-client.ts`), and class-name helpers (`frontend/src/lib/class-names.ts`) out of components, gateways, and ViewModels.
+- **Presentational Components**: Extract repeating or self-contained UI rows and items (such as `frontend/src/views/components/expense-list-item.tsx`) into dedicated components rather than growing section files past `120` lines.
 
 ### 3.3 Naming Standards (No Abbreviations or Single-Character Identifiers)
 
@@ -230,7 +229,7 @@ Always resolve Tailwind CSS v4 `canonicalSuggestion` diagnostics so templates an
 
 ### 3.7 Repository File Naming & Folder Hygiene
 
-- Always keep `readme.md` and `agents.md` strictly lowercase (including `apps/web/readme.md`). Never create `README.md` or `AGENTS.md`.
+- Always keep `readme.md` and `agents.md` strictly lowercase (including `frontend/readme.md`). Never create `README.md` or `AGENTS.md`.
 - Use lowercase `kebab-case` for file and folder names (with PascalCase reserved only for React component files where already established, such as `App.tsx`).
 - Keep directory hierarchies flat and purposeful; never create single-child wrapper directories or numeric/alphabetical ordering prefixes.
 
@@ -254,7 +253,7 @@ Always resolve Tailwind CSS v4 `canonicalSuggestion` diagnostics so templates an
 
 ### 3.9 Parallel Execution via Dedicated Subagents
 
-When tasks span independent tracks (such as `apps/server`, `apps/web`, and root Turborepo/documentation), delegate parallel work to dedicated subagents (`be-agent`, `fe-agent`, docs/formatting agent). The coordinator aligns workspace contracts and path aliases up front, verifies builds, typechecks, lint, and tests across all Turborepo tasks, and reports a concise changelog.
+When tasks span independent tracks (such as `server`, `frontend`, and root Turborepo/documentation), delegate parallel work to dedicated subagents (`be-agent`, `fe-agent`, docs/formatting agent). The coordinator aligns workspace contracts and path aliases up front, verifies builds, typechecks, lint, and tests across all Turborepo tasks, and reports a concise changelog.
 
 ---
 
@@ -264,22 +263,22 @@ Run all commands from the repository root using **Bun** (`turbo.json` defines `b
 
 | Command | Description |
 | :--- | :--- |
-| `bun install` | Install all monorepo workspace dependencies (`apps/*`) |
+| `bun install` | Install all monorepo workspace dependencies (`server`, `frontend`) |
 | `bun run dev` | Run `dev` across all workspaces via `turbo run dev` |
 | `bun run dev:server` | Run only `@expense-tracker/server` dev server (`turbo run dev --filter=@expense-tracker/server`) |
-| `bun run dev:web` | Run only `@expense-tracker/web` Vite dev server (`turbo run dev --filter=@expense-tracker/web`) |
+| `bun run dev:frontend` | Run only `@expense-tracker/frontend` Vite dev server (`turbo run dev --filter=@expense-tracker/frontend`) |
 | `bun run build` | Build all workspaces via `turbo run build` |
 | `bun run typecheck` | Run TypeScript checks across all workspaces via `turbo run typecheck` |
 | `bun run lint` | Run linting across all workspaces via `turbo run lint` |
 | `bun run test` | Run test suites across all workspaces via `turbo run test` |
 
-### Database & Drizzle Kit (`apps/server`)
+### Database & Drizzle Kit (`server`)
 
-Run schema generation, migrations, and inspection inside `@expense-tracker/server` after configuring `apps/server/.env`:
+Run schema generation, migrations, and inspection inside `@expense-tracker/server` after configuring `server/.env`:
 
 | Command | Description |
 | :--- | :--- |
-| `bun run --cwd apps/server db:generate` | Generate SQL migration files from Drizzle schema (`drizzle-kit generate`) |
-| `bun run --cwd apps/server db:migrate` | Apply generated migrations to Neon PostgreSQL (`drizzle-kit migrate`) |
-| `bun run --cwd apps/server db:push` | Push Drizzle schema changes directly to Neon PostgreSQL (`drizzle-kit push`) |
-| `bun run --cwd apps/server db:studio` | Launch Drizzle Studio database browser (`drizzle-kit studio`) |
+| `bun run --cwd server db:generate` | Generate SQL migration files from Drizzle schema (`drizzle-kit generate`) |
+| `bun run --cwd server db:migrate` | Apply generated migrations to Neon PostgreSQL (`drizzle-kit migrate`) |
+| `bun run --cwd server db:push` | Push Drizzle schema changes directly to Neon PostgreSQL (`drizzle-kit push`) |
+| `bun run --cwd server db:studio` | Launch Drizzle Studio database browser (`drizzle-kit studio`) |

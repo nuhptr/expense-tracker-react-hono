@@ -1,13 +1,16 @@
 # Dependencies
 node_modules/
-apps/*/node_modules/
+server/node_modules/
+frontend/node_modules/
 
 # Build outputs
 dist/
 out/
 build/
-apps/*/dist/
-apps/*/dist-ssr/
+server/dist/
+frontend/dist/
+server/dist-ssr/
+frontend/dist-ssr/
 
 # Lockfiles
 bun.lock
@@ -31,6 +34,6 @@ coverage/
 
 # Static and binary assets
 docs/*.png
-apps/web/public/
+frontend/public/
 
 *.md
