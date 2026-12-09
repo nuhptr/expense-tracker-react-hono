@@ -38,7 +38,7 @@ export async function sendVerificationEmail({
          Authorization: `Bearer ${apiKey}`,
          "Content-Type": "application/json",
       },
-      body: JSON.stringify({ emailBody }),
+      body: JSON.stringify(emailBody),
    }
 
    const emailResponse = await fetch("https://api.resend.com/emails", emailConfig)
