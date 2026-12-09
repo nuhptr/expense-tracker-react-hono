@@ -94,6 +94,18 @@ cp apps/server/.env.example apps/server/.env
 
 Set `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and `BETTER_AUTH_TRUSTED_ORIGINS` inside `apps/server/.env` (if `DATABASE_URL` remains a placeholder, the backend falls back to `InMemoryExpenseRepository` for local development).
 
+#### Generating `BETTER_AUTH_SECRET`
+
+`BETTER_AUTH_SECRET` must be a high-entropy random string of at least 32 characters. Generate one with any of the following commands:
+
+```bash
+bunx --bun auth@latest secret                                                                     # Better Auth CLI
+openssl rand -base64 32                                                                           # 44 characters
+bun -e 'console.log(Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("hex"))'     # 64 characters
+```
+
+Use the generated value in `apps/server/.env` for local development, or set it as the `BETTER_AUTH_SECRET` Environment Variable in Vercel for production. Never commit the secret to Git, use a different value per environment, and keep localhost values out of production. To rotate without invalidating existing sessions, use `BETTER_AUTH_SECRETS` with versioned entries (for example `2:new-secret,1:old-secret`).
+
 3. **Push or migrate the Drizzle schema** to Neon PostgreSQL once `apps/server/.env` has a valid `DATABASE_URL` / `DATABASE_URL_UNPOOLED`:
 
 ```bash
