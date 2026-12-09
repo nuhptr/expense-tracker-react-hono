@@ -7,6 +7,18 @@
       "moduleDetection": "force",
       "allowJs": true,
       "moduleResolution": "bundler",
+      "paths": {
+         "@/application/*": ["./application/*"],
+         "@/auth/*": ["./auth/*"],
+         "@/config/*": ["./config/*"],
+         "@/controllers/*": ["./controllers/*"],
+         "@/database/*": ["./database/*"],
+         "@/middleware/*": ["./middleware/*"],
+         "@/models/*": ["./models/*"],
+         "@/repositories/*": ["./repositories/*"],
+         "@/routes/*": ["./routes/*"],
+         "@/services/*": ["./services/*"]
+      },
       "allowImportingTsExtensions": true,
       "verbatimModuleSyntax": true,
       "noEmit": true,

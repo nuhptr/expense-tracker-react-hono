@@ -11,7 +11,7 @@ The diagram in `docs/architecture.png` captures both the active 2-workspace mono
 ### Current Implementation
 
 - **Monorepo Orchestration**: **Turborepo** (`turbo.json`) + **Bun Workspaces** (`apps/*`).
-- **Backend & Shared Contracts (`apps/server`, `@expense-tracker/server`)**: Bun + Hono REST API using MVC + Repository/Service layers, Zod validation (`@hono/zod-validator`), and package exports `./models` (`@expense-tracker/server/models`) for Zod schemas/shared API DTO contracts and `./app` (`ApiRoutes`) for Hono RPC.
+- **Backend & Shared Contracts (`apps/server`, `@expense-tracker/server`)**: Bun + Hono REST API using MVC + Repository/Service layers, a dedicated `application/` assembly folder (composition root + pure HTTP wiring), per-folder `@/*` TypeScript path aliases, Zod validation (`@hono/zod-validator`), and package exports `./models` (`@expense-tracker/server/models`) for Zod schemas/shared API DTO contracts and `./app` (`ApiRoutes`) for Hono RPC.
 - **Database (`Neon PG + Drizzle ORM`)**: Implemented via `apps/server/drizzle.config.ts` and `DrizzleExpenseRepository` (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`), with automatic fallback to `InMemoryExpenseRepository` for local development or tests when `DATABASE_URL` is a placeholder.
 - **Authentication (`Better Auth`)**: Implemented with Better Auth (`/api/auth/*`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, `createRequireAuthMiddleware` on the server, and `better-auth/react` on the frontend), replacing Kinde Auth from `docs/architecture.png`.
 - **Frontend (`apps/web`, `@expense-tracker/web`)**: React 19 + Vite 8 (Rolldown + Oxc) + React Compiler (`reactCompilerPreset`) + Tailwind CSS v4 application following MVVM (`models/`, `viewmodels/`, `views/`, `styles/`, `lib/`), powered by **Nanostores** (`nanostores` + `@nanostores/react`: `map`, `computed`, `useStore`) for reactive ViewModel state, shadcn/ui primitives, Better Auth session flows, and a Vite `/api` development proxy to `http://127.0.0.1:3000`.
@@ -33,6 +33,7 @@ expense-tracker-react-hono/
 │   └── architecture.png                  # System architecture blueprint
 ├── apps/
 │   ├── server/                           # @expense-tracker/server (Bun + Hono, MVC + Repository/Service)
+│   │   ├── application/                  # Composition root & HTTP assembly (`create-server-application`, `create-http-application`)
 │   │   ├── auth/                         # Better Auth configuration & `/api/auth/*` handler
 │   │   ├── config/                       # Environment configuration & validation helpers
 │   │   ├── controllers/                  # HTTP request/response handlers
@@ -43,12 +44,13 @@ expense-tracker-react-hono/
 │   │   ├── routes/                       # Hono route definitions
 │   │   ├── services/                     # Business logic layer
 │   │   ├── tests/                        # Bun unit/integration tests
+│   │   ├── drizzle/                      # Generated Drizzle SQL migrations
 │   │   ├── .env.example                  # Server environment variable template
-│   │   ├── app.ts                        # Hono application & `ApiRoutes` export (`./app`)
+│   │   ├── app.ts                        # Thin Hono entry exporting `ApiRoutes` (`./app`)
 │   │   ├── drizzle.config.ts             # Drizzle Kit configuration
 │   │   ├── index.ts                      # Bun server entrypoint
 │   │   ├── package.json
-│   │   └── tsconfig.json
+│   │   └── tsconfig.json                 # TypeScript config & per-folder `@/*` aliases
 │   └── web/                              # @expense-tracker/web (React 19 + Vite + Tailwind CSS v4, MVVM)
 │       ├── src/
 │       │   ├── models/                   # Auth & expense domain contracts, gateways & types

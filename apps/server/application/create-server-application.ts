@@ -2,23 +2,23 @@
  * Composition root yang merangkai konfigurasi lingkungan, persistensi, autentikasi, dan modul pengeluaran.
  */
 
-import { createAuthInstance } from "../auth/better-auth"
-import { createAuthSessionResolver, type SessionResolver } from "../middleware/auth.middleware"
+import { createAuthInstance } from "@/auth/better-auth"
+import { createAuthSessionResolver, type SessionResolver } from "@/middleware/auth.middleware"
 
 import {
    isConfiguredDatabaseUrl,
    loadServerEnvironment,
    type ServerEnvironment,
-} from "../config/environment"
-import { ExpenseController } from "../controllers/expense.controller"
+} from "@/config/environment"
+import { ExpenseController } from "@/controllers/expense.controller"
 
-import { createDatabaseClient, type DatabaseClient } from "../database/client"
-import { createHttpApplication, type AuthRequestHandler } from "../http/application"
+import { createDatabaseClient, type DatabaseClient } from "@/database/client"
+import { createHttpApplication, type AuthRequestHandler } from "./create-http-application"
 
-import { DrizzleExpenseRepository } from "../repositories/drizzle-expense.repository"
-import { InMemoryExpenseRepository } from "../repositories/in-memory-expense.repository"
-import type { ExpenseRepository } from "../models/expense.model"
-import { DefaultExpenseService } from "../services/expense.service"
+import { DrizzleExpenseRepository } from "@/repositories/drizzle-expense.repository"
+import { InMemoryExpenseRepository } from "@/repositories/in-memory-expense.repository"
+import type { ExpenseRepository } from "@/models/expense.model"
+import { DefaultExpenseService } from "@/services/expense.service"
 
 /** Hasil resolusi lapisan persistensi: repositori pengeluaran dan klien basis data opsional. */
 interface PersistenceLayer {

@@ -7,7 +7,7 @@ import type {
    Expense,
    ExpenseRepository,
    ExpenseService,
-} from "../models/expense.model"
+} from "@/models/expense.model"
 
 /**
  * Implementasi bawaan ExpenseService yang mendelegasikan persistensi ke ExpenseRepository terinjeksi.
@@ -39,6 +39,7 @@ export class DefaultExpenseService implements ExpenseService {
          title: createExpenseInput.title.trim(),
          amount: createExpenseInput.amount,
       }
+
       return this.expenseRepository.create(normalizedInput, userIdentifier)
    }
 

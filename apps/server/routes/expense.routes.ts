@@ -6,9 +6,9 @@ import { zValidator as validateRequest } from "@hono/zod-validator"
 import type { MiddlewareHandler } from "hono"
 import { Hono } from "hono"
 
-import type { ExpenseController } from "../controllers/expense.controller"
-import type { AuthenticatedVariables } from "../middleware/auth.middleware"
-import { createExpenseSchema } from "../models/expense.model"
+import type { ExpenseController } from "@/controllers/expense.controller"
+import type { AuthenticatedVariables } from "@/middleware/auth.middleware"
+import { createExpenseSchema } from "@/models/expense.model"
 
 /**
  * Membangun router Hono berantai berautentikasi untuk endpoint CRUD pengeluaran sambil menjaga inferensi tipe RPC.
