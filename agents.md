@@ -11,7 +11,7 @@ Refer to `docs/architecture.png` for the full system blueprint. Keep a strict di
 ### Currently Implemented
 
 - **Monorepo & Task Orchestration**: **Turborepo** (`turbo.json`) + **Bun Workspaces** (`apps/*`), consisting of two workspaces: `apps/server` (`@expense-tracker/server`) and `apps/web` (`@expense-tracker/web`).
-- **Backend Runtime, Contracts & Framework (`apps/server`, `@expense-tracker/server`)**: Bun + Hono REST API structured with **MVC + Repository/Service** layers and strict **Zod** schema validation via `@hono/zod-validator`. `@expense-tracker/server` owns the Zod validation schemas and shared API DTO contracts, exporting `./models` (`@expense-tracker/server/models`) and `./app` (`ApiRoutes` type from `apps/server/app.ts`) directly to `@expense-tracker/web`.
+- **Backend Runtime, Contracts & Framework (`apps/server`, `@expense-tracker/server`)**: Bun + Hono REST API structured with **MVC + Repository/Service** layers, a dedicated `application/` assembly folder (composition root + pure HTTP wiring), and strict **Zod** schema validation via `@hono/zod-validator`. Server source uses per-folder `@/*` TypeScript path aliases (`apps/server/tsconfig.json`). `@expense-tracker/server` owns the Zod validation schemas and shared API DTO contracts, exporting `./models` (`@expense-tracker/server/models`) and `./app` (`ApiRoutes` type from `apps/server/app.ts`) directly to `@expense-tracker/web`.
 - **Relational Database & Persistence**: **Neon PostgreSQL + Drizzle ORM** (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `apps/server/drizzle.config.ts`, `DrizzleExpenseRepository`), with `InMemoryExpenseRepository` retained as a fallback/test adapter when `DATABASE_URL` is unset or a placeholder.
 - **Authentication & Authorization**: **Better Auth** (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, `/api/auth/*`, `createRequireAuthMiddleware` on the Hono backend, and `better-auth/react` client in `apps/web`), replacing Kinde Auth shown in `docs/architecture.png`.
 - **Frontend Stack (`apps/web`, `@expense-tracker/web`)**: React 19 + Vite 8 (Rolldown + Oxc) + React Compiler (`reactCompilerPreset`) + Tailwind CSS v4 structured using **MVVM** (`models/`, `viewmodels/`, `views/`, `styles/`, `lib/`), **Nanostores** (`nanostores` + `@nanostores/react`: `map`, `computed`, `useStore`) for reactive ViewModel state, and a Vite `/api` development proxy forwarding requests to `http://127.0.0.1:3000`.
@@ -36,6 +36,7 @@ expense-tracker-react-hono/
 │   └── architecture.png                  # System architecture diagram (current + roadmap)
 ├── apps/
 │   ├── server/                           # @expense-tracker/server (Bun + Hono, MVC + Repository/Service)
+│   │   ├── application/                  # Composition root (`create-server-application.ts`) & HTTP assembly (`create-http-application.ts`)
 │   │   ├── auth/                         # Better Auth server configuration & `/api/auth/*` integration
 │   │   ├── config/                       # Environment configuration & validation helpers
 │   │   ├── controllers/                  # HTTP request/response handlers delegating to services
@@ -46,12 +47,13 @@ expense-tracker-react-hono/
 │   │   ├── routes/                       # Hono route definitions & Zod validation middleware
 │   │   ├── services/                     # Business logic orchestrating repositories
 │   │   ├── tests/                        # Bun test suites (`bun test`)
+│   │   ├── drizzle/                      # Generated Drizzle SQL migrations
 │   │   ├── .env.example                  # Environment variable template (Neon DB + Better Auth)
-│   │   ├── app.ts                        # Hono app assembly & `ApiRoutes` export (`./app`)
+│   │   ├── app.ts                        # Thin Hono entry exporting `ApiRoutes` (`./app`)
 │   │   ├── drizzle.config.ts             # Drizzle Kit schema & migration configuration
 │   │   ├── index.ts                      # Bun.serve entrypoint
 │   │   ├── package.json                  # Workspace manifest (`@expense-tracker/server`)
-│   │   └── tsconfig.json                 # Server TypeScript config
+│   │   └── tsconfig.json                 # Server TypeScript config & per-folder `@/*` aliases
 │   └── web/                              # @expense-tracker/web (React 19 + Vite + Tailwind CSS v4, MVVM)
 │       ├── public/                       # Static public assets
 │       ├── src/
@@ -91,9 +93,9 @@ expense-tracker-react-hono/
 | `@expense-tracker/server` | `apps/server` | Bun + Hono backend; owns `expense.schema.ts` and `expense.model.ts`, exporting `./models` (`@expense-tracker/server/models`) and `./app` (`ApiRoutes` for Hono RPC) directly to `@expense-tracker/web` |
 | `@expense-tracker/web` | `apps/web` | React 19 + Vite + Tailwind CSS v4 MVVM frontend consuming `@expense-tracker/server/models` and `@expense-tracker/server/app` |
 
-### TypeScript Path Aliases (`apps/web/`)
+### TypeScript Path Aliases
 
-Path aliases are configured in `apps/web/tsconfig.app.json` and `apps/web/vite.config.ts` **without** the deprecated `baseUrl` option:
+**Frontend (`apps/web/`)** — configured in `apps/web/tsconfig.app.json` and `apps/web/vite.config.ts` **without** the deprecated `baseUrl` option:
 
 | Alias | Target |
 | :--- | :--- |
@@ -104,6 +106,21 @@ Path aliases are configured in `apps/web/tsconfig.app.json` and `apps/web/vite.c
 | `@styles/*` | `./src/styles/*` |
 | `@lib/*` | `./src/lib/*` |
 
+**Backend (`apps/server/`)** — configured as explicit per-folder mappings in `apps/server/tsconfig.json` (no `baseUrl`), resolved by both `tsc --noEmit` and the Bun runtime. Keep same-folder imports as `./...` and never alias the shared `models/` surface from `apps/web`, which resolves it through its own `@` alias:
+
+| Alias | Target |
+| :--- | :--- |
+| `@/application/*` | `./application/*` |
+| `@/auth/*` | `./auth/*` |
+| `@/config/*` | `./config/*` |
+| `@/controllers/*` | `./controllers/*` |
+| `@/database/*` | `./database/*` |
+| `@/middleware/*` | `./middleware/*` |
+| `@/models/*` | `./models/*` |
+| `@/repositories/*` | `./repositories/*` |
+| `@/routes/*` | `./routes/*` |
+| `@/services/*` | `./services/*` |
+
 ---
 
 ## 3. Mandatory Engineering Principles
@@ -113,7 +130,7 @@ Path aliases are configured in `apps/web/tsconfig.app.json` and `apps/web/vite.c
 Every module across `apps/server/` and `apps/web/` must adhere to all five SOLID principles:
 
 1. **Single Responsibility Principle (SRP)**:
-   - Backend (`apps/server/`): `models/` own Zod schemas, domain interfaces, and shared API DTO contracts; `repositories/` handle data access; `services/` enforce domain rules; `controllers/` map HTTP requests/responses; `routes/` wire endpoints and validators.
+   - Backend (`apps/server/`): `application/` owns the composition root (dependency wiring) and pure HTTP assembly (CORS, health check, route mounting); `models/` own Zod schemas, domain interfaces, and shared API DTO contracts; `repositories/` handle data access; `services/` enforce domain rules; `controllers/` map HTTP requests/responses; `routes/` wire endpoints and validators.
    - Frontend (`apps/web/src/`): `models/` define domain contracts and API gateways; `viewmodels/` manage reactive state and side effects using **Nanostores** (`map`, `computed`) bound to React via `@nanostores/react` (`useStore`); `views/` render UI cleanly without embedded API calls or hardcoded datasets.
 2. **Open/Closed Principle (OCP)**:
    - Extend behavior via interfaces, composition, slots, and variants (`class-variance-authority`) rather than editing core primitives or duplicating conditionals.

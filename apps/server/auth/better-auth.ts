@@ -5,9 +5,9 @@
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 
-import type { ServerEnvironment } from "../config/environment"
-import type { DatabaseClient } from "../database/client"
-import * as schema from "../database/schema"
+import type { ServerEnvironment } from "@/config/environment"
+import type { DatabaseClient } from "@/database/client"
+import * as schema from "@/database/schema"
 import { sendVerificationEmail } from "./email"
 
 interface OAuthProviderCredentials {

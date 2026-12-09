@@ -20,7 +20,7 @@ export async function sendVerificationEmail({
    recipientEmail,
    verificationUrl,
 }: VerificationEmailPayload): Promise<void> {
-   const emailResponse = await fetch("https://api.resend.com/emails", {
+   const emailConfig = {
       method: "POST",
       headers: {
          Authorization: `Bearer ${apiKey}`,
@@ -35,7 +35,9 @@ export async function sendVerificationEmail({
             `<p><a href="${verificationUrl}">Verify email</a></p>`,
          ].join(""),
       }),
-   })
+   }
+
+   const emailResponse = await fetch("https://api.resend.com/emails", emailConfig)
 
    if (!emailResponse.ok) {
       throw new Error(`Resend email delivery failed with status ${emailResponse.status}.`)

@@ -4,9 +4,9 @@
 
 import { describe, expect, test } from "bun:test"
 
-import { createServerApplication } from "../composition/create-server-application"
-import { isConfiguredDatabaseUrl, loadServerEnvironment } from "../config/environment"
-import { InMemoryExpenseRepository } from "../repositories/in-memory-expense.repository"
+import { createServerApplication } from "@/application/create-server-application"
+import { isConfiguredDatabaseUrl, loadServerEnvironment } from "@/config/environment"
+import { InMemoryExpenseRepository } from "@/repositories/in-memory-expense.repository"
 import { createTestApplication } from "./support/create-test-application"
 
 describe("Auth middleware, user isolation, and environment config", () => {

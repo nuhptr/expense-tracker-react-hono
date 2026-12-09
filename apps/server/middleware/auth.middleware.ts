@@ -4,7 +4,7 @@
 
 import { createMiddleware } from "hono/factory"
 
-import type { BetterAuthInstance } from "../auth/better-auth"
+import type { BetterAuthInstance } from "@/auth/better-auth"
 
 /**
  * Representasi immutable pengguna terautentikasi yang diekstrak dari sesi aktif.

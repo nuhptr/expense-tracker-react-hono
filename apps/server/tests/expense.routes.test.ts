@@ -9,8 +9,9 @@ import type {
    ExpenseMutationResponse,
    ExpenseSingleResponse,
    HealthCheckResponse,
-} from "../models/expense.model"
-import { InMemoryExpenseRepository } from "../repositories/in-memory-expense.repository"
+} from "@/models/expense.model"
+
+import { InMemoryExpenseRepository } from "@/repositories/in-memory-expense.repository"
 import { createTestApplication } from "./support/create-test-application"
 
 /** Membuat instans aplikasi terisolasi dengan pengguna demo terautentikasi dan penyimpanan dalam memori. */

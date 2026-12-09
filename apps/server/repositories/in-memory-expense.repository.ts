@@ -2,7 +2,7 @@
  * Implementasi asinkron dalam memori dari kontrak ExpenseRepository dengan isolasi per pengguna untuk pengujian.
  */
 
-import type { CreateExpenseInput, Expense, ExpenseRepository } from "../models/expense.model"
+import type { CreateExpenseInput, Expense, ExpenseRepository } from "@/models/expense.model"
 
 /** Data awal bawaan pengeluaran yang dimuat saat menginisialisasi repositori dalam memori. */
 export const DEFAULT_SEED_EXPENSES: readonly Expense[] = [

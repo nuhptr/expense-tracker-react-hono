@@ -2,9 +2,9 @@
  * Entrypoint modul Vercel yang mengekspor aplikasi Hono hasil composition root.
  */
 
-import { createServerApplication } from "./composition/create-server-application"
+import { createServerApplication } from "./application/create-server-application"
 
-export type { ApiRoutes } from "./composition/create-server-application"
+export type { ApiRoutes } from "./application/create-server-application"
 
 const application = createServerApplication()
 

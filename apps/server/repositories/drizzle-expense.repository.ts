@@ -4,9 +4,9 @@
 
 import { and, desc, eq as equals } from "drizzle-orm"
 
-import type { DatabaseClient } from "../database/client"
-import { expenses } from "../database/schema"
-import type { CreateExpenseInput, Expense, ExpenseRepository } from "../models/expense.model"
+import type { DatabaseClient } from "@/database/client"
+import { expenses } from "@/database/schema"
+import type { CreateExpenseInput, Expense, ExpenseRepository } from "@/models/expense.model"
 
 const EXPENSE_PUBLIC_COLUMNS = {
    id: expenses.id,

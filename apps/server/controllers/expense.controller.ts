@@ -4,14 +4,14 @@
 
 import type { Context } from "hono"
 
-import type { AuthenticatedVariables } from "../middleware/auth.middleware"
+import type { AuthenticatedVariables } from "@/middleware/auth.middleware"
 import type {
    CreateExpenseInput,
    ExpenseCollectionResponse,
    ExpenseMutationResponse,
    ExpenseService,
    ExpenseSingleResponse,
-} from "../models/expense.model"
+} from "@/models/expense.model"
 
 type AuthenticatedContext = Context<{ Variables: AuthenticatedVariables }>
 
@@ -60,6 +60,7 @@ export class ExpenseController {
          message: "Expense created successfully",
          expense: createdExpense,
       }
+
       return context.json(responsePayload, 201)
    }
 
@@ -78,6 +79,7 @@ export class ExpenseController {
          message: "Expense deleted successfully",
          expense: deletedExpense,
       }
+
       return context.json(responsePayload)
    }
 }
