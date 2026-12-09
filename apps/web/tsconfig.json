@@ -1,0 +1,14 @@
+{
+   "files": [],
+   "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }],
+   "compilerOptions": {
+      "paths": {
+         "@/*": ["./src/*"],
+         "@models/*": ["./src/models/*"],
+         "@viewmodels/*": ["./src/viewmodels/*"],
+         "@views/*": ["./src/views/*"],
+         "@styles/*": ["./src/styles/*"],
+         "@lib/*": ["./src/lib/*"]
+      }
+   }
+}

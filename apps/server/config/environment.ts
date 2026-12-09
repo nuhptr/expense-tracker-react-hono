@@ -1,0 +1,83 @@
+/**
+ * Pengurai dan validator variabel lingkungan server menggunakan Zod agar konfigurasi runtime terjamin aman.
+ */
+
+import { z as zod } from "zod"
+
+const DEFAULT_DEVELOPMENT_AUTH_SECRET = "local-development-better-auth-secret-change-me"
+
+const optionalTrimmedStringSchema = zod
+   .string()
+   .optional()
+   .transform((rawValue) => (rawValue?.trim() ? rawValue.trim() : undefined))
+
+const serverEnvironmentSchema = zod.object({
+   PORT: zod.coerce.number().int().positive().default(3000),
+   NODE_ENV: zod.enum(["development", "test", "production"]).default("development"),
+   DATABASE_URL: optionalTrimmedStringSchema,
+   DATABASE_URL_UNPOOLED: optionalTrimmedStringSchema,
+   BETTER_AUTH_SECRET: optionalTrimmedStringSchema,
+   BETTER_AUTH_URL: zod.string().url().default("http://localhost:3000"),
+   BETTER_AUTH_TRUSTED_ORIGINS: zod.string().default("http://localhost:5173"),
+   GITHUB_CLIENT_ID: optionalTrimmedStringSchema,
+   GITHUB_CLIENT_SECRET: optionalTrimmedStringSchema,
+   GOOGLE_CLIENT_ID: optionalTrimmedStringSchema,
+   GOOGLE_CLIENT_SECRET: optionalTrimmedStringSchema,
+})
+
+/** Kontrak konfigurasi server tervalidasi untuk lapisan basis data, autentikasi, dan HTTP. */
+export interface ServerEnvironment {
+   readonly port: number
+   readonly nodeEnv: "development" | "test" | "production"
+   readonly databaseUrl?: string
+   readonly databaseUrlUnpooled?: string
+   readonly betterAuthSecret: string
+   readonly betterAuthUrl: string
+   readonly betterAuthTrustedOrigins: readonly string[]
+   readonly githubClientId?: string
+   readonly githubClientSecret?: string
+   readonly googleClientId?: string
+   readonly googleClientSecret?: string
+}
+
+/** Memeriksa apakah URL PostgreSQL terkonfigurasi secara nyata dan bukan placeholder contoh. */
+export function isConfiguredDatabaseUrl(databaseUrl?: string): databaseUrl is string {
+   if (!databaseUrl) {
+      return false
+   }
+   const normalizedUrl = databaseUrl.trim()
+   return normalizedUrl.startsWith("postgres") && !normalizedUrl.includes("EP-EXAMPLE")
+}
+
+/** Memuat dan memvalidasi variabel lingkungan server dengan aturan keamanan produksi. */
+export function loadServerEnvironment(
+   rawEnvironment: Record<string, string | undefined> = Bun.env
+): ServerEnvironment {
+   const parsedEnvironment = serverEnvironmentSchema.parse(rawEnvironment)
+   const configuredSecret = parsedEnvironment.BETTER_AUTH_SECRET
+
+   if (
+      parsedEnvironment.NODE_ENV === "production" &&
+      (!configuredSecret || configuredSecret.length < 32)
+   ) {
+      throw new Error("BETTER_AUTH_SECRET must be at least 32 characters long in production.")
+   }
+
+   const trustedOrigins = parsedEnvironment.BETTER_AUTH_TRUSTED_ORIGINS.split(",")
+      .map((origin) => origin.trim())
+      .filter((origin) => origin.length > 0)
+
+   return {
+      port: parsedEnvironment.PORT,
+      nodeEnv: parsedEnvironment.NODE_ENV,
+      databaseUrl: parsedEnvironment.DATABASE_URL,
+      databaseUrlUnpooled: parsedEnvironment.DATABASE_URL_UNPOOLED,
+      betterAuthSecret: configuredSecret ?? DEFAULT_DEVELOPMENT_AUTH_SECRET,
+      betterAuthUrl: parsedEnvironment.BETTER_AUTH_URL,
+      betterAuthTrustedOrigins: trustedOrigins,
+      githubClientId: parsedEnvironment.GITHUB_CLIENT_ID,
+      githubClientSecret: parsedEnvironment.GITHUB_CLIENT_SECRET,
+      googleClientId: parsedEnvironment.GOOGLE_CLIENT_ID,
+      googleClientSecret: parsedEnvironment.GOOGLE_CLIENT_SECRET,
+   }
+}
