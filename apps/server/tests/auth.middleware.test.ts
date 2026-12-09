@@ -4,14 +4,14 @@
 
 import { describe, expect, test } from "bun:test"
 
-import { createApplication } from "../app"
+import { createServerApplication } from "../composition/create-server-application"
 import { isConfiguredDatabaseUrl, loadServerEnvironment } from "../config/environment"
 import { InMemoryExpenseRepository } from "../repositories/in-memory-expense.repository"
+import { createTestApplication } from "./support/create-test-application"
 
 describe("Auth middleware, user isolation, and environment config", () => {
    test("GET /api/expenses returns 401 when unauthenticated", async () => {
-      const application = createApplication({
-         environment: loadServerEnvironment({ NODE_ENV: "test" }),
+      const application = createTestApplication({
          expenseRepository: new InMemoryExpenseRepository(),
          sessionResolver: async () => null,
       })
@@ -23,13 +23,11 @@ describe("Auth middleware, user isolation, and environment config", () => {
 
    test("isolates expenses per authenticated user across read and delete operations", async () => {
       const sharedRepository = new InMemoryExpenseRepository([], "user-one")
-      const firstUserApp = createApplication({
-         environment: loadServerEnvironment({ NODE_ENV: "test" }),
+      const firstUserApp = createTestApplication({
          expenseRepository: sharedRepository,
          sessionResolver: async () => ({ id: "user-one", email: "one@example.com", name: "One" }),
       })
-      const secondUserApp = createApplication({
-         environment: loadServerEnvironment({ NODE_ENV: "test" }),
+      const secondUserApp = createTestApplication({
          expenseRepository: sharedRepository,
          sessionResolver: async () => ({ id: "user-two", email: "two@example.com", name: "Two" }),
       })
@@ -54,13 +52,13 @@ describe("Auth middleware, user isolation, and environment config", () => {
    })
 
    test("GET /api/auth/get-session returns 503 when DATABASE_URL is a placeholder", async () => {
-      const application = createApplication({
-         environment: loadServerEnvironment({
+      const application = createServerApplication(
+         loadServerEnvironment({
             NODE_ENV: "test",
             DATABASE_URL:
                "postgresql://USER:PASSWORD@EP-EXAMPLE-POOLER.REGION.aws.neon.tech/DATABASE?sslmode=require",
-         }),
-      })
+         })
+      )
 
       const response = await application.request("/api/auth/get-session")
       expect(response.status).toBe(503)

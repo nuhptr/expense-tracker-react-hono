@@ -4,8 +4,6 @@
 
 import { describe, expect, test } from "bun:test"
 
-import { createApplication } from "../app"
-import { loadServerEnvironment } from "../config/environment"
 import type {
    ExpenseCollectionResponse,
    ExpenseMutationResponse,
@@ -13,11 +11,11 @@ import type {
    HealthCheckResponse,
 } from "../models/expense.model"
 import { InMemoryExpenseRepository } from "../repositories/in-memory-expense.repository"
+import { createTestApplication } from "./support/create-test-application"
 
 /** Membuat instans aplikasi terisolasi dengan pengguna demo terautentikasi dan penyimpanan dalam memori. */
 function createAuthenticatedTestApplication() {
-   return createApplication({
-      environment: loadServerEnvironment({ NODE_ENV: "test" }),
+   return createTestApplication({
       expenseRepository: new InMemoryExpenseRepository(),
       sessionResolver: async () => ({
          id: "demo-user",
