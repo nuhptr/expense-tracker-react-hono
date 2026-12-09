@@ -40,7 +40,7 @@ export function ExpenseOverviewSection({
    onDeleteExpense,
 }: ExpenseOverviewSectionProperties) {
    return (
-      <section className="flex flex-col gap-6" aria-label="Expense overview">
+      <section className="flex flex-col gap-3" aria-label="Expense overview">
          <ExpenseSummaryCard
             formattedTotalSpent={formattedTotalSpent}
             expenseCount={expenses.length}
