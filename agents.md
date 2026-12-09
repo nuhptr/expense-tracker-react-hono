@@ -14,12 +14,11 @@ Refer to `docs/architecture.png` for the full system blueprint. Keep a strict di
 - **Backend Runtime, Contracts & Framework (`apps/server`, `@expense-tracker/server`)**: Bun + Hono REST API structured with **MVC + Repository/Service** layers, a dedicated `application/` assembly folder (composition root + pure HTTP wiring), and strict **Zod** schema validation via `@hono/zod-validator`. Server source uses per-folder `@/*` TypeScript path aliases (`apps/server/tsconfig.json`). `@expense-tracker/server` owns the Zod validation schemas and shared API DTO contracts, exporting `./models` (`@expense-tracker/server/models`) and `./app` (`ApiRoutes` type from `apps/server/app.ts`) directly to `@expense-tracker/web`.
 - **Relational Database & Persistence**: **Neon PostgreSQL + Drizzle ORM** (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `apps/server/drizzle.config.ts`, `DrizzleExpenseRepository`), with `InMemoryExpenseRepository` retained as a fallback/test adapter when `DATABASE_URL` is unset or a placeholder.
 - **Authentication & Authorization**: **Better Auth** (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, `/api/auth/*`, `createRequireAuthMiddleware` on the Hono backend, and `better-auth/react` client in `apps/web`), replacing Kinde Auth shown in `docs/architecture.png`.
-- **Frontend Stack (`apps/web`, `@expense-tracker/web`)**: React 19 + Vite 8 (Rolldown + Oxc) + React Compiler (`reactCompilerPreset`) + Tailwind CSS v4 structured using **MVVM** (`models/`, `viewmodels/`, `views/`, `styles/`, `lib/`), **Nanostores** (`nanostores` + `@nanostores/react`: `map`, `computed`, `useStore`) for reactive ViewModel state, and a Vite `/api` development proxy forwarding requests to `http://127.0.0.1:3000`.
+- **Frontend Stack (`apps/web`, `@expense-tracker/web`)**: React 19 + Vite 8 (Rolldown + Oxc) + React Compiler (`reactCompilerPreset`) + Tailwind CSS v4 structured using **MVVM** (`models/`, `viewmodels/`, `views/`, `styles/`, `lib/`), **Nanostores** (`nanostores` + `@nanostores/react`: `map`, `computed`, `useStore`) for reactive ViewModel state, a typed **Hono RPC** client (`hc<ApiRoutes>` in `lib/hono-rpc-client.ts`) for expense requests, and a Vite `/api` development proxy forwarding requests to `http://127.0.0.1:3000`.
 - **UI Primitives**: shadcn/ui (`new-york` style) + Radix UI (`@radix-ui/react-slot`) + `lucide-react` + `class-variance-authority` + `tailwind-merge`.
 
 ### Planned Architecture Roadmap (Shown in `docs/architecture.png`)
 
-- **Full Hono RPC Client**: Frontend API client powered by `hc<ApiRoutes>` from `hono/client` consuming `@expense-tracker/server/app` (`ApiRoutes`).
 - **TanStack Suite**: **TanStack Query** (server-state fetching/caching), **TanStack Router** (type-safe client routing), and **TanStack Form** (schema-backed form state and validation).
 - **Frontend Caching & Optimistic Updates**: Query cache invalidation and optimistic UI mutations layered onto TanStack Query.
 - **Deployment Target**: **Fly.io** hosting the Bun/Hono server and built web bundle.
@@ -64,7 +63,7 @@ expense-tracker-react-hono/
 │       │   │   ├── components/           # UI primitives (`ui/`), `auth-card.tsx`, `form-field.tsx`, `session-banner.tsx`, `expense-list-item.tsx`
 │       │   │   └── sections/             # Domain page sections composed from components
 │       │   ├── styles/                   # Tailwind CSS v4 `index.css` (`@theme`) & `tokens.css` (CSS variables)
-│       │   ├── lib/                      # Shared utilities (`auth-client.ts`, `class-names.ts`, `http-client.ts`, `expense-formatters.ts`)
+│       │   ├── lib/                      # Shared utilities (`auth-client.ts`, `class-names.ts`, `hono-rpc-client.ts`, `expense-formatters.ts`)
 │       │   ├── App.tsx                   # Root application view
 │       │   └── main.tsx                  # React DOM mount entrypoint
 │       ├── components.json               # shadcn/ui configuration
@@ -121,6 +120,8 @@ expense-tracker-react-hono/
 | `@/routes/*` | `./routes/*` |
 | `@/services/*` | `./services/*` |
 
+`apps/web/tsconfig.app.json` mirrors these backend aliases so the type-only import of `ApiRoutes` from `@expense-tracker/server/app` can be type-checked without pulling unresolved `@/` specifiers. Do not use those mirrored backend aliases in web application code; web code continues to use `@models/*`, `@viewmodels/*`, `@views/*`, `@styles/*`, and `@lib/*`.
+
 ---
 
 ## 3. Mandatory Engineering Principles
@@ -147,7 +148,7 @@ Every source file (`.ts`, `.tsx`, `.css`) under `apps/server/` and `apps/web/src
 
 - **Schemas vs. Interfaces**: Separate Zod validation schemas (`apps/server/models/expense.schema.ts`) from domain/service/repository interfaces (`apps/server/models/expense.model.ts`), both re-exported through `@expense-tracker/server/models`.
 - **Stylesheets & Design Tokens**: Separate CSS custom property definitions (`apps/web/src/styles/tokens.css`) from Tailwind CSS v4 `@theme` bindings and base styles (`apps/web/src/styles/index.css`).
-- **Shared Utilities & Transport Helpers**: Extract pure formatters (`apps/web/src/lib/expense-formatters.ts`), HTTP transport helpers (`apps/web/src/lib/http-client.ts`), and class-name helpers (`apps/web/src/lib/class-names.ts`) out of components, gateways, and ViewModels.
+- **Shared Utilities & Transport Helpers**: Extract pure formatters (`apps/web/src/lib/expense-formatters.ts`), the typed Hono RPC client (`apps/web/src/lib/hono-rpc-client.ts`), and class-name helpers (`apps/web/src/lib/class-names.ts`) out of components, gateways, and ViewModels.
 - **Presentational Components**: Extract repeating or self-contained UI rows and items (such as `apps/web/src/views/components/expense-list-item.tsx`) into dedicated components rather than growing section files past `120` lines.
 
 ### 3.3 Naming Standards (No Abbreviations or Single-Character Identifiers)

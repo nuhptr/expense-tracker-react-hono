@@ -1,8 +1,12 @@
 /**
- * @fileoverview Implementasi gateway HTTP yang berkomunikasi dengan endpoint API pengeluaran Hono.
+ * @fileoverview Gateway pengeluaran berbasis klien Hono RPC bertipe yang berkomunikasi dengan backend.
  */
 
-import { requestJson, type FetchImplementation } from "@lib/http-client"
+import {
+   createExpenseRpcClient,
+   ensureSuccessfulRpcResponse,
+   type ExpenseRpcClient,
+} from "@lib/hono-rpc-client"
 import {
    createExpenseSchema,
    type CreateExpenseInput,
@@ -12,62 +16,45 @@ import {
    type ExpenseMutationResponse,
 } from "@models/expense.model"
 
-export type { FetchImplementation }
-
 /**
- * Implementasi HTTP dari {@link ExpenseGateway} yang menargetkan endpoint REST `/api/expenses`.
- *
- * Dirancang agar dapat langsung disubstitusi dengan klien RPC Hono bertipe (`hc<ApiRoutes>`) sesuai
- * `docs/architecture.png` tanpa mengubah ViewModel maupun View.
+ * Implementasi {@link ExpenseGateway} di atas klien Hono RPC (`hc<ApiRoutes>`), sehingga jalur,
+ * parameter, dan payload tervalidasi oleh tipe kontrak rute backend tanpa URL hardcoded.
  */
-export class HttpExpenseGateway implements ExpenseGateway {
-   private readonly apiBasePath: string
-   private readonly fetchImplementation: FetchImplementation
+export class HonoRpcExpenseGateway implements ExpenseGateway {
+   private readonly rpcClient: ExpenseRpcClient
 
-   /** Membuat gateway pengeluaran HTTP dengan jalur dasar dan transport fetch yang dapat dikonfigurasi untuk kepatuhan DIP. */
-   public constructor(
-      apiBasePath = "/api/expenses",
-      fetchImplementation: FetchImplementation = (requestInput, requestInit) =>
-         globalThis.fetch(requestInput, requestInit)
-   ) {
-      this.apiBasePath = apiBasePath.replace(/\/+$/, "")
-      this.fetchImplementation = fetchImplementation
+   /** Membuat gateway dengan klien RPC yang dapat diganti untuk pengujian sesuai Prinsip Inversi Dependensi. */
+   public constructor(rpcClient: ExpenseRpcClient = createExpenseRpcClient()) {
+      this.rpcClient = rpcClient
    }
 
-   /** Mengambil daftar lengkap pengeluaran dari API backend Hono. */
+   /** Mengambil daftar pengeluaran milik pengguna melalui endpoint RPC bertipe. */
    public async fetchExpenses(): Promise<readonly Expense[]> {
-      const parsedPayload = await requestJson<ExpenseCollectionResponse>(
-         this.fetchImplementation,
-         this.apiBasePath
-      )
+      const httpResponse = await this.rpcClient.api.expenses.$get()
+      await ensureSuccessfulRpcResponse(httpResponse)
 
+      const parsedPayload = (await httpResponse.json()) as ExpenseCollectionResponse
       return parsedPayload.expenses
    }
 
-   /** Memvalidasi payload keluar terhadap skema bersama dan membuat catatan pengeluaran baru. */
+   /** Memvalidasi payload keluar terhadap skema bersama lalu membuat catatan pengeluaran baru. */
    public async createExpense(payload: CreateExpenseInput): Promise<Expense> {
       const validatedPayload = createExpenseSchema.parse(payload)
-      const parsedPayload = await requestJson<ExpenseMutationResponse>(
-         this.fetchImplementation,
-         this.apiBasePath,
-         {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(validatedPayload),
-         }
-      )
+      const httpResponse = await this.rpcClient.api.expenses.$post({ json: validatedPayload })
+      await ensureSuccessfulRpcResponse(httpResponse)
 
+      const parsedPayload = (await httpResponse.json()) as ExpenseMutationResponse
       return parsedPayload.expense
    }
 
-   /** Menghapus catatan pengeluaran yang sesuai dengan pengenal yang diberikan melalui API backend Hono. */
+   /** Menghapus catatan pengeluaran berdasarkan pengenal melalui endpoint RPC bertipe. */
    public async deleteExpense(expenseIdentifier: number): Promise<Expense> {
-      const parsedPayload = await requestJson<ExpenseMutationResponse>(
-         this.fetchImplementation,
-         `${this.apiBasePath}/${expenseIdentifier}`,
-         { method: "DELETE" }
-      )
+      const httpResponse = await this.rpcClient.api.expenses[":id{[0-9]+}"].$delete({
+         param: { id: String(expenseIdentifier) },
+      })
+      await ensureSuccessfulRpcResponse(httpResponse)
 
+      const parsedPayload = (await httpResponse.json()) as ExpenseMutationResponse
       return parsedPayload.expense
    }
 }

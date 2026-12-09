@@ -5,7 +5,7 @@
 import { useMemo } from "react"
 
 import { BetterAuthGateway } from "@models/auth.gateway"
-import { HttpExpenseGateway } from "@models/expense.gateway"
+import { HonoRpcExpenseGateway } from "@models/expense.gateway"
 import { createAuthViewModel } from "@viewmodels/auth.viewmodel"
 import { createExpenseViewModel } from "@viewmodels/expense.viewmodel"
 import { useAuthViewModel } from "@viewmodels/use-auth-viewmodel"
@@ -16,7 +16,7 @@ import { ApplicationLayout } from "@views/layouts/application-layout"
 import { ExpenseOverviewSection } from "@views/sections/expense-overview-section"
 
 /**
- * Komponen root React yang mengikat {@link BetterAuthGateway}, {@link HttpExpenseGateway}, dan ViewModel ke tampilan.
+ * Komponen root React yang mengikat {@link BetterAuthGateway}, {@link HonoRpcExpenseGateway}, dan ViewModel ke tampilan.
  */
 export function App() {
    const authViewModel = useMemo(() => {
@@ -25,7 +25,7 @@ export function App() {
    }, [])
 
    const expenseViewModel = useMemo(() => {
-      const expenseGateway = new HttpExpenseGateway()
+      const expenseGateway = new HonoRpcExpenseGateway()
       return createExpenseViewModel(expenseGateway)
    }, [])
 
